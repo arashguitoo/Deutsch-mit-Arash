@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>(function(){var l="fa";try{var o=JSON.parse(localStorage.getItem("ldma-lernpfad-v1"));var p=o&&o.profiles&&o.profiles[o.active];l=(p&&p.lang)||(o&&o.lang)||"fa";}catch(e){}
-if({ar:1,it:1,ru:1}[l])document.write('<script src="lang/'+l+'.js?v=1797765673"><\/script>');})();</script>
+if({ar:1,it:1,ru:1}[l])document.write('<script src="lang/'+l+'.js?v=1797767617"><\/script>');})();</script>
 
 <style>
 :root{
@@ -521,6 +521,19 @@ html[data-lang="ar"] .fa{font-family:Vazirmatn, "Noto Naskh Arabic", Tahoma, san
 .langpick .chip[lang="fa"], .langpick .chip[lang="ar"]{font-family:Vazirmatn, Tahoma, sans-serif}
 .langpick .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 
+/* Stimme */
+.topr{display:flex;align-items:center;gap:8px}
+.vbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--accent);cursor:pointer;display:grid;place-items:center;padding:0}
+.vbtn svg{width:22px;height:22px}
+.vlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto}
+.vlist li{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:4px 6px 4px 4px}
+.vlist li.on{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 10%, var(--paper))}
+.vpick{flex:1;text-align:left;background:none;border:0;cursor:pointer;padding:6px 8px;display:flex;flex-direction:column}
+.vpick small{color:var(--muted)}
+.vhelp{margin-top:12px;font-size:15px}
+.vhelp summary{cursor:pointer;font-weight:700}
+.vhelp ul{padding-left:20px;margin:6px 0}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -538,7 +551,8 @@ html[data-lang="ar"] .fa{font-family:Vazirmatn, "Noto Naskh Arabic", Tahoma, san
       <button data-nav="play">Zusammen<span class="fa">با هم</span></button>
       <button data-nav="table">Rangliste<span class="fa">جدول</span></button>
     </nav>
-    <button class="who" id="whoBtn"></button>
+    <div class="topr"><button class="vbtn" id="voiceBtn" aria-label="Stimme wählen" title="Stimme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="who" id="whoBtn"></button></div>
   </div>
 </header>
 <main id="app"></main>
@@ -573,17 +587,39 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const faNum = n => LANG === "fa" ? String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]) : String(n);
 
 let AUDIO = true;
-function speak(t){
-  if (!AUDIO) return;
+/* Stimme: gespeicherte Wahl oder die beste deutsche Stimme des Geräts */
+const VKEY = "ldma-voice", RKEY = "ldma-rate";
+const vget = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const vset = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} };
+function deVoices(){
+  try { return ("speechSynthesis" in window) ? speechSynthesis.getVoices().filter(x => x.lang && /^de(-|_|$)/i.test(x.lang)) : []; } catch(e){ return []; }
+}
+function voiceScore(v){
+  const n = v.name || ""; let s = 0;
+  if (/natural|neural|online/i.test(n)) s += 6;
+  if (/premium|enhanced|erweitert|verbessert/i.test(n)) s += 5;
+  if (/google/i.test(n)) s += 3;
+  if (/katja|conrad|seraphina|florian|amala|killian|anna|petra|markus|yannick|helena/i.test(n)) s += 2;
+  if (/de-DE/i.test(v.lang)) s += 1;
+  if (/compact|espeak|eloquence/i.test(n)) s -= 4;
+  return s;
+}
+function pickVoice(){
+  const vs = deVoices(); if (!vs.length) return null;
+  const want = vget(VKEY);
+  return vs.find(v => v.voiceURI === want || v.name === want) || vs.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0];
+}
+function speakNow(t, voice){
   try{
     if(!("speechSynthesis" in window)) return;
     const u = new SpeechSynthesisUtterance(strip(t));
-    u.lang = "de-DE"; u.rate = 0.88;
-    const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.startsWith("de"));
-    if(v) u.voice = v;
+    u.lang = "de-DE"; u.rate = parseFloat(vget(RKEY)) || 0.88;
+    const v = voice || pickVoice();
+    if(v){ u.voice = v; u.lang = v.lang; }
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }catch(e){}
 }
+function speak(t){ if (AUDIO) speakNow(t); }
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); }
 
 /* Bausteine für Erklärungen */
@@ -5081,6 +5117,35 @@ function vocGame(v, mode){
 
 /* ---------- Navigation neu verdrahten ---------- */
 const NAVS = {home:renderHome, path:renderPath, vocab:renderVocab, gram:renderGram, play:renderPlay, table:renderTable};
+
+/* ---------- Stimme wählen ---------- */
+const VSAMPLE = "Hallo! Ich heiße Anna. Wie geht es dir? Heute lernen wir zusammen Deutsch.";
+function openVoice(){
+  const draw = () => {
+    const vs = deVoices().slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+    const cur = pickVoice(), rate = parseFloat(vget(RKEY)) || 0.88;
+    openDialog(`<h3 style="margin:0 0 4px">Stimme <span class="fa" style="font-size:17px">${UI("صدا")}</span></h3>
+      <p class="fa" style="margin:0 0 10px">${UI("یک صدا انتخاب کن و گوش بده. صداهای موجود به دستگاه تو بستگی دارند.")}</p>
+      ${vs.length ? `<ul class="vlist">${vs.map((v, k) => `<li class="${cur && v.voiceURI === cur.voiceURI ? "on" : ""}"><button class="vpick" data-v="${k}"><b>${esc(v.name.replace(/^Microsoft\s+/, "").replace(/\s*[-–]\s*(German|Deutsch).*$/i, ""))}</b><small>${esc(v.lang)}${voiceScore(v) >= 5 ? " · ★ " + UI("کیفیت بالا") : ""}</small></button><button class="say vtry" data-try="${k}" aria-label="Anhören">${ICON}</button></li>`).join("")}</ul>`
+        : `<p class="err">Keine deutsche Stimme gefunden. · ${UI("صدای آلمانی روی این دستگاه پیدا نشد.")}</p>`}
+      <p class="lbl">Tempo <span class="fa">${UI("سرعت")}</span></p>
+      <div class="chips" id="vrate">${[[0.7,"langsam"],[0.88,"normal"],[1,"schnell"]].map(([r, l]) => `<button class="chip${Math.abs(r - rate) < .01 ? " on" : ""}" data-r="${r}">${l}</button>`).join("")}</div>
+      <details class="vhelp"><summary>Bessere Stimmen bekommen · <span class="fa">${UI("صدای بهتر")}</span></summary>
+        <p class="fa">${UI("روی بیشتر دستگاه‌ها می‌توانی صداهای آلمانی با کیفیت بهتر دانلود کنی:")}</p>
+        <ul><li><b>iPhone/iPad:</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → z. B. „Anna (Premium)“ laden.</li>
+        <li><b>Android:</b> Einstellungen → Sprache → Sprachausgabe → Google → Deutsch → Stimme wählen und laden.</li>
+        <li><b>Windows:</b> In Microsoft Edge klingen die Stimmen „Online (Natural)“ (Katja, Conrad, Seraphina …) am natürlichsten.</li></ul></details>
+      <div class="actions"><button class="btn primary" id="vOk">Fertig<span class="fa">${UI("تمام")}</span></button></div>`);
+    const box = $("#mbox");
+    box.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { const v = vs[+b.dataset.v]; vset(VKEY, v.voiceURI); speakNow(VSAMPLE, v); draw(); }));
+    box.querySelectorAll("[data-try]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); speakNow(VSAMPLE, vs[+b.dataset.try]); }));
+    box.querySelectorAll("#vrate [data-r]").forEach(b => b.addEventListener("click", () => { vset(RKEY, b.dataset.r); speakNow(VSAMPLE); draw(); }));
+    $("#vOk").addEventListener("click", closeModal);
+  };
+  draw();
+  try { if (!deVoices().length && "speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => { if ($("#modal").classList.contains("open") && $("#vrate")) draw(); }; } catch(e){}
+}
+$("#voiceBtn").addEventListener("click", openVoice);
 
 
 /* ---------- Start ---------- */
