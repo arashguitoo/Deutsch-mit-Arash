@@ -51,7 +51,7 @@ h1{font-size:28px;margin:0 0 4px} h2{font-size:21px;margin:0 0 10px} h3{font-siz
 .lhead{display:flex;align-items:center;gap:12px}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;flex:0 0 42px}
 .lhead b{font-size:19px;display:block;line-height:1.1}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .kpi{background:var(--soft);border-radius:10px;padding:8px}
 .kpi b{display:block;font-size:20px;line-height:1.1}
 .kpi span{font-size:12px;color:var(--muted)}
@@ -99,7 +99,7 @@ dialog::backdrop{background:rgba(10,14,30,.55)}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand">Lernpfad-Konsole<small>Lern Deutsch mit Arash · Deutsch A1</small></div>
+  <div class="brand">Lernpfad-Konsole<small>Lern Deutsch mit Arash · Deutsch A1–A2</small></div>
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="overview">Übersicht</button>
     <button data-tab="person">Person</button>
@@ -117,7 +117,8 @@ dialog::backdrop{background:rgba(10,14,30,.55)}
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
-const STATIONS = [{"id":"aussprache","de":"Lesen & Aussprache","hex":"#a8431f","plus":false,"plusN":0},{"id":"praesens","de":"Präsens","hex":"#138a8a","plus":true,"plusN":8},{"id":"personal","de":"Personalpronomen","hex":"#8a5a14","plus":true,"plusN":8},{"id":"artikel","de":"Artikel","hex":"#2f5aa8","plus":true,"plusN":8},{"id":"akkusativ","de":"Akkusativ","hex":"#b53a50","plus":true,"plusN":7},{"id":"akkpron","de":"Akkusativpronomen","hex":"#2b7a9e","plus":true,"plusN":8},{"id":"possessiv","de":"Possessivpronomen","hex":"#c47f00","plus":true,"plusN":7},{"id":"modal","de":"Modalverben","hex":"#6d4a9c","plus":true,"plusN":7},{"id":"einkaufen","de":"Einkaufen & Bestellen","hex":"#4f7d2a","plus":true,"plusN":7},{"id":"praeteritum","de":"war & hatte","hex":"#9c3d73","plus":true,"plusN":8},{"id":"perfekt","de":"Perfekt","hex":"#5a6b1f","plus":true,"plusN":10}];
+const STATIONS = [{"id": "aussprache", "de": "Lesen & Aussprache", "hex": "#a8431f", "plus": false, "plusN": 0, "teil": "t1"}, {"id": "praesens", "de": "Präsens", "hex": "#138a8a", "plus": true, "plusN": 8, "teil": "t1"}, {"id": "personal", "de": "Personalpronomen", "hex": "#8a5a14", "plus": true, "plusN": 8, "teil": "t1"}, {"id": "artikel", "de": "Artikel", "hex": "#2f5aa8", "plus": true, "plusN": 8, "teil": "t1"}, {"id": "satzbau", "de": "Satzbau", "hex": "#d1495b", "plus": true, "plusN": 10, "teil": "t1"}, {"id": "akkusativ", "de": "Akkusativ", "hex": "#b53a50", "plus": true, "plusN": 7, "teil": "t2"}, {"id": "akkpron", "de": "Akkusativpronomen", "hex": "#2b7a9e", "plus": true, "plusN": 8, "teil": "t2"}, {"id": "possessiv", "de": "Possessivpronomen", "hex": "#c47f00", "plus": true, "plusN": 7, "teil": "t2"}, {"id": "modal", "de": "Modalverben", "hex": "#6d4a9c", "plus": true, "plusN": 7, "teil": "t2"}, {"id": "einkaufen", "de": "Einkaufen & Bestellen", "hex": "#4f7d2a", "plus": true, "plusN": 7, "teil": "t2"}, {"id": "trennbar", "de": "Trennbare Verben", "hex": "#0b8a7a", "plus": true, "plusN": 10, "teil": "t2"}, {"id": "imperativ", "de": "Imperativ", "hex": "#e07a1f", "plus": true, "plusN": 10, "teil": "t2"}, {"id": "termine", "de": "Uhrzeit & Termine", "hex": "#3d5fc4", "plus": true, "plusN": 10, "teil": "t2"}, {"id": "praep", "de": "Unterwegs: nach, zu, in", "hex": "#2a9d8f", "plus": true, "plusN": 10, "teil": "t2"}, {"id": "praeteritum", "de": "war & hatte", "hex": "#9c3d73", "plus": true, "plusN": 8, "teil": "t3"}, {"id": "perfekt", "de": "Perfekt", "hex": "#5a6b1f", "plus": true, "plusN": 10, "teil": "t3"}, {"id": "modalpraet", "de": "wollte, musste, konnte", "hex": "#8e44ad", "plus": true, "plusN": 10, "teil": "t3"}, {"id": "dativ", "de": "Dativ", "hex": "#1f78b4", "plus": true, "plusN": 10, "teil": "t4"}, {"id": "dativverb", "de": "mir, dir, ihm …", "hex": "#d63384", "plus": true, "plusN": 10, "teil": "t4"}, {"id": "datakk", "de": "Wem? + Was?", "hex": "#6a994e", "plus": true, "plusN": 10, "teil": "t4"}, {"id": "wechselpraep", "de": "Wo? oder Wohin?", "hex": "#0077b6", "plus": true, "plusN": 10, "teil": "t4"}, {"id": "positionsverben", "de": "stehen – stellen", "hex": "#9d4edd", "plus": true, "plusN": 10, "teil": "t4"}, {"id": "welch", "de": "welcher? & etwas, nichts, alles", "hex": "#c0392b", "plus": true, "plusN": 10, "teil": "t4"}, {"id": "hoeflich", "de": "Höflich bitten", "hex": "#b5651d", "plus": true, "plusN": 10, "teil": "t4"}, {"id": "weil", "de": "weil", "hex": "#e76f51", "plus": true, "plusN": 10, "teil": "t4"}, {"id": "dass", "de": "dass", "hex": "#2b9348", "plus": true, "plusN": 10, "teil": "t4"}];
+const VOCSETS = [{"id": "familie", "de": "Familie", "e": "👨‍👩‍👧", "n": 24}, {"id": "koerper", "de": "Körper & Gesundheit", "e": "🩺", "n": 24}, {"id": "wohnen", "de": "Wohnung & Möbel", "e": "🏠", "n": 24}, {"id": "essen", "de": "Essen & Trinken", "e": "🍎", "n": 24}, {"id": "einkaufen", "de": "Einkaufen & Geld", "e": "🛒", "n": 22}, {"id": "kleidung", "de": "Kleidung & Farben", "e": "👕", "n": 24}, {"id": "zeit", "de": "Zeit & Uhrzeit", "e": "⏰", "n": 24}, {"id": "wetter", "de": "Wetter & Jahreszeiten", "e": "🌦️", "n": 23}, {"id": "freizeit", "de": "Freizeit & Hobbys", "e": "⚽", "n": 24}, {"id": "stadt", "de": "Stadt & Verkehr", "e": "🚌", "n": 24}, {"id": "schule", "de": "Schule & Kurs", "e": "📚", "n": 24}, {"id": "berufe", "de": "Berufe", "e": "👷", "n": 24}, {"id": "feste", "de": "Feste & Feiern", "e": "🎉", "n": 22}, {"id": "alltag", "de": "Tagesablauf", "e": "🪥", "n": 24}, {"id": "adjektive", "de": "Wichtige Adjektive", "e": "⚖️", "n": 24}, {"id": "fragen", "de": "Fragewörter & kleine Wörter", "e": "❓", "n": 24}, {"id": "neu-im-job", "de": "Neu bei der Arbeit", "e": "💼", "n": 30}, {"id": "zusammen-wohnen", "de": "Zusammen wohnen & Umzug", "e": "📦", "n": 30}, {"id": "arbeit-freizeit", "de": "Arbeit & Freizeit", "e": "🎣", "n": 30}];
 const firebaseConfig = {
   apiKey: "AIzaSyBDChXlm34Kr7Gg0Dw458GiiwoLnWJAnxM",
   authDomain: "lern-deutsch-arash.firebaseapp.com",
@@ -132,7 +133,7 @@ const APP_URL_DEFAULT = "https://arashguitoo.github.io/Almani-ba-Arash/";
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const PCOL = ["#2f5aa8","#b53a50","#138a8a","#c47f00","#6d4a9c","#4f7d2a","#9c3d73","#2b7a9e"];
 const ROLES = {sohn:"Sohn", tochter:"Tochter", mutter:"Mutter", vater:"Vater", kind:"Kind", andere:"Andere"};
-const KINDS = {explain:"Erklärung gelesen", match:"Wörter (Paare)", practice:"Üben", build:"Sätze bauen", plus:"Profi-Runde", hw:"Hausaufgabe", duell:"Duell", live:"Live-Raum", import:"Fortschritt übernommen"};
+const KINDS = {vocab:"Wortschatz", explain:"Erklärung gelesen", match:"Wörter (Paare)", practice:"Üben", build:"Sätze bauen", plus:"Profi-Runde", hw:"Hausaufgabe", duell:"Duell", live:"Live-Raum", import:"Fortschritt übernommen"};
 const STEPN = ["Erklärung","Wörter","Üben","Sätze","Profi","Hausaufgabe"];
 const DAY = 864e5;
 
@@ -144,7 +145,7 @@ const fmtTs = ts => { if (!ts) return "–"; const d = new Date(ts); return `${p
 const fmtDay = ts => { const d = new Date(ts); return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.`; };
 const ago = ts => { if (!ts) return "noch nie"; const m = Math.round((Date.now() - ts) / 6e4); if (m < 2) return "gerade eben"; if (m < 60) return `vor ${m} Min.`; const h = Math.round(m / 60); if (h < 24) return `vor ${h} Std.`; const d = Math.round(h / 24); return d === 1 ? "gestern" : `vor ${d} Tagen`; };
 const mins = sec => Math.round(sec / 60);
-const stName = id => (STATIONS.find(s => s.id === id) || {de:id}).de;
+const stName = id => (STATIONS.find(s => s.id === id) || VOCSETS.find(v => v.id === id) || {de:id}).de;
 const stCol = id => (STATIONS.find(s => s.id === id) || {hex:"#56607a"}).hex;
 function colorOf(name){ let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PCOL[h % PCOL.length]; }
 function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => e.classList.remove("show"), 2200); }
@@ -155,12 +156,15 @@ try { firebase.initializeApp(firebaseConfig); db = firebase.database(); auth = f
 const R = p => db.ref(FB_ROOT + (p ? "/" + p : ""));
 
 /* ---------- Daten ---------- */
-let D = {members:{}, points:{}, seen:{}, progress:{}, best:{}, log:{}};
+let D = {members:{}, points:{}, seen:{}, progress:{}, best:{}, log:{}, vocab:{}};
+const vocKnown = (code, id) => Object.values(((D.vocab[code] || {})[id]) || {}).filter(n => n >= 2).length;
+const vocAll = code => VOCSETS.reduce((a, v) => a + vocKnown(code, v.id), 0);
+const VOCTOTAL = () => VOCSETS.reduce((a, v) => a + v.n, 0);
 let TAB = "overview", PERSON = null, FILTER_ST = "";
 let listening = false;
 function listen(){
   if (listening) return; listening = true;
-  ["members","points","seen","progress","best","log"].forEach(k => R(k).on("value", s => { D[k] = s.val() || {}; render(); }, err => { $("#main").innerHTML = `<p class="err">Kein Lesezugriff (${esc(err.code || err.message)}).</p>`; }));
+  ["members","points","seen","progress","best","log","vocab"].forEach(k => R(k).on("value", s => { D[k] = s.val() || {}; render(); }, err => { $("#main").innerHTML = `<p class="err">Kein Lesezugriff (${esc(err.code || err.message)}).</p>`; }));
 }
 function logsOf(code){ return Object.entries(D.log[code] || {}).map(([id, e]) => Object.assign({id}, e)).filter(e => e.ts).sort((a, b) => a.ts - b.ts); }
 const LEARN = ["practice","build","plus","hw"];
@@ -214,6 +218,7 @@ function vOverview(m){
           <div class="kpi"><b>${mins(s.sec)}</b><span>Minuten</span></div>
           <div class="kpi"><b>${s.acc === null ? "–" : s.acc + " %"}</b><span>Treffer</span></div>
           <div class="kpi"><b>${s.certs}/${STATIONS.length}</b><span>Zertifikate</span></div>
+          <div class="kpi"><b>${vocAll(p.code)}</b><span>Wörter sicher</span></div>
         </div>
         ${spark(s.days)}
         <div class="row small"><span class="muted">Zuletzt aktiv: ${ago(s.last)}</span><span class="sp"></span><span style="color:var(--gold);font-weight:700">★ ${D.points[p.code] || 0}</span></div>
@@ -236,7 +241,7 @@ function feedRow(e){
   if ((e.k === "duell" || e.k === "live") && e.win) res += ` <span class="tag ok">gewonnen</span>`;
   const topic = e.s ? String(e.s).split(",").map(stName).join(", ") : "";
   const wn = (e.w || []).length;
-  return `<tr><td>${fmtTs(e.ts)}</td><td><b>${KINDS[e.k] || e.k}</b>${e.with && e.with.length ? `<span class="muted small"> mit ${esc(e.with.join(", "))}</span>` : ""}</td><td>${e.s && !String(e.s).includes(",") ? `<span class="dot" style="background:${stCol(e.s)}"></span>` : ""}${esc(topic.length > 60 ? topic.slice(0, 60) + " …" : topic)}</td><td>${res}</td><td>${e.sec ? (e.sec < 90 ? e.sec + " s" : mins(e.sec) + " Min.") : ""}</td><td>${wn ? `<button class="btn sm" data-wrong="${e.id}">${wn} Fehler</button>` : ""}</td></tr>`;
+  return `<tr><td>${fmtTs(e.ts)}</td><td><b>${KINDS[e.k] || e.k}</b>${e.m ? `<span class="muted small"> · ${esc(e.m)}</span>` : ""}${e.with && e.with.length ? `<span class="muted small"> mit ${esc(e.with.join(", "))}</span>` : ""}</td><td>${e.s && !String(e.s).includes(",") ? `<span class="dot" style="background:${stCol(e.s)}"></span>` : ""}${esc(topic.length > 60 ? topic.slice(0, 60) + " …" : topic)}</td><td>${res}</td><td>${e.sec ? (e.sec < 90 ? e.sec + " s" : mins(e.sec) + " Min.") : ""}</td><td>${wn ? `<button class="btn sm" data-wrong="${e.id}">${wn} Fehler</button>` : ""}</td></tr>`;
 }
 function vPerson(m){
   if (!people().length){ m.innerHTML = `<h1>Person</h1><p class="muted">Noch keine Personen angelegt.</p>`; return; }
@@ -259,6 +264,7 @@ function vPerson(m){
     <p class="muted" style="margin:0 0 14px">Zuletzt aktiv: ${ago(s.last)} · diese Woche ${s.daysActive} ${s.daysActive === 1 ? "Tag" : "Tage"}, ${mins(s.sec)} Minuten, ${s.tasks} Übungsrunden · Trefferquote ${s.acc === null ? "–" : s.acc + " %"}</p>
     <div class="card"><h2>Stationen</h2><div class="tw"><table><tr><th>Station</th><th>Schritte</th><th>Profi</th><th>Hausaufgabe</th><th>Treffer</th><th>Zuletzt</th></tr>${rows}</table></div>
     <div class="legend"><span>Schritte: Erklärung · Wörter · Üben · Sätze · Profi · Hausaufgabe</span><span><i style="background:var(--okbg)"></i>ab 85 %</span><span><i style="background:var(--warnbg)"></i>65–84 %</span><span><i style="background:var(--badbg)"></i>unter 65 %</span></div></div>
+    <div class="card sec"><h2>Wortschatz <span class="muted small">${vocAll(PERSON)} von ${VOCTOTAL()} Wörtern sicher (2× richtig)</span></h2><div class="tw"><table><tr><th>Thema</th><th>sicher</th><th></th><th>Zuletzt geübt</th></tr>${VOCSETS.map(v => { const k = vocKnown(PERSON, v.id); const last = s.logs.filter(e => e.k === "vocab" && e.s === v.id).pop(); return `<tr><td>${v.e} ${esc(v.de)}</td><td>${k}/${v.n}</td><td style="min-width:120px"><div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.round(k / v.n * 100)}%;background:var(--ok)"></div></div></td><td class="muted small">${last ? ago(last.ts) : "–"}</td></tr>`; }).join("")}</table></div></div>
     <div class="card sec"><h2>Lernzeit (14 Tage)</h2>${spark(s.days)}<div class="row small muted"><span>${fmtDay(s.days[0].t)}</span><span class="sp"></span><span>heute</span></div></div>
     <div class="card sec"><h2>Verlauf</h2>${feed ? `<div class="tw"><table class="feed"><tr><th>Zeit</th><th>Aktivität</th><th>Thema</th><th>Ergebnis</th><th>Dauer</th><th></th></tr>${feed}</table></div>` : `<p class="muted">Noch keine Aktivität.</p>`}</div>`;
   wirePicker();
