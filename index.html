@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>(function(){var l="fa";try{var o=JSON.parse(localStorage.getItem("ldma-lernpfad-v1"));var p=o&&o.profiles&&o.profiles[o.active];l=(p&&p.lang)||(o&&o.lang)||"fa";}catch(e){}
+if({ar:1,it:1,ru:1}[l])document.write('<script src="lang/'+l+'.js?v=1797765673"><\/script>');})();</script>
+
 <style>
 :root{
   --bg:#eef2f7; --paper:#ffffff; --ink:#18213b; --muted:#56607a; --line:#d5dbe7; --soft:#f5f7fb;
@@ -505,6 +508,19 @@ textarea{font:inherit;font-size:20px;width:100%;min-height:170px;padding:12px 14
 }
 @media (max-width:560px){ .vgrid{grid-template-columns:1fr 1fr;gap:10px} .vcard{padding:12px} .vcard b{font-size:17px} .modes{grid-template-columns:1fr 1fr} }
 
+/* ===== Sprachen mit Schrift von links nach rechts (Italienisch, Russisch) ===== */
+html[data-lang="it"] .fa, html[data-lang="ru"] .fa{direction:ltr !important;text-align:left !important;font-family:var(--fde);line-height:1.5}
+html[data-lang="it"] .fa .de, html[data-lang="ru"] .fa .de{font-size:inherit}
+html[data-lang="it"] .note, html[data-lang="ru"] .note{border-right:0;border-left:6px solid var(--accent)}
+html[data-lang="it"] .stop .fa, html[data-lang="ru"] .stop .fa, html[data-lang="it"] .turn .fa, html[data-lang="ru"] .turn .fa, html[data-lang="it"] .btn .fa, html[data-lang="ru"] .btn .fa, html[data-lang="it"] .nav .fa, html[data-lang="ru"] .nav .fa, html[data-lang="it"] .flip .back .fa, html[data-lang="ru"] .flip .back .fa{text-align:center !important}
+html[data-lang="it"] .wlist .fa, html[data-lang="ru"] .wlist .fa{text-align:right !important}
+html[data-lang="it"] .btn .fa, html[data-lang="ru"] .btn .fa, html[data-lang="it"] .nav .fa, html[data-lang="ru"] .nav .fa{font-size:12px}
+html[data-lang="ar"] .fa{font-family:Vazirmatn, "Noto Naskh Arabic", Tahoma, sans-serif}
+.langpick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.langpick .chip{font-family:var(--fde)}
+.langpick .chip[lang="fa"], .langpick .chip[lang="ar"]{font-family:Vazirmatn, Tahoma, sans-serif}
+.langpick .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -531,6 +547,22 @@ textarea{font:inherit;font-size:20px;width:100%;min-height:170px;padding:12px 14
 <div class="ptoast" id="ptoast" aria-live="polite"></div>
 
 <script>
+/* ---------- Sprache ---------- */
+const LANGS = {fa:{n:"فارسی", de:"Persisch", dir:"rtl"}, ar:{n:"العربية", de:"Arabisch", dir:"rtl"}, it:{n:"Italiano", de:"Italienisch", dir:"ltr"}, ru:{n:"Русский", de:"Russisch", dir:"ltr"}};
+const LANG = (() => {
+  let l = "fa";
+  try { const o = JSON.parse(localStorage.getItem("ldma-lernpfad-v1")); const p = o && o.profiles && o.profiles[o.active]; l = (p && p.lang) || (o && o.lang) || "fa"; } catch(e){}
+  return LANGS[l] && (l === "fa" || (window.LANGPACK && window.LANGPACK.lang === l)) ? l : "fa";
+})();
+const LDIR = LANGS[LANG].dir;
+document.documentElement.dataset.lang = LANG;
+const UI = (s, ...a) => {
+  const d = LANG !== "fa" && window.LANGPACK && window.LANGPACK.ui;
+  const t = (d && d[s]) || s;
+  return a.length ? t.replace(/\{(\d+)\}/g, (m, i) => a[+i]) : t;
+};
+
+
 /* ---------- Hilfen ---------- */
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
@@ -538,7 +570,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = s => String(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[.,!?;:]/g,"").replace(/\s+/g," ").trim();
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const faNum = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const faNum = n => LANG === "fa" ? String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]) : String(n);
 
 let AUDIO = true;
 function speak(t){
@@ -1005,7 +1037,7 @@ const STATIONS = [
   </section>
   <section class="ex">
     <h4>Konjugation</h4>
-    <p class="fa">نکته: ${D("ich")} و ${D("er / sie / es")} یکسان‌اند و پایانه ندارند.</p>
+    <p class="fa">نکته: ${D("ich")} و ${D("er / sie / es")} یکسان‌اند (${D("ich kann – er kann")}). به‌جز ${D("möchte")}، این شکل‌ها پایانه ندارند.</p>
     <div class="twin">
       ${TABLE("können", [["ich kann","ihr könnt"],["du kannst","wir können"],["er / sie kann","sie / Sie können"]])}
       ${TABLE("müssen", [["ich muss","ihr müsst"],["du musst","wir müssen"],["er / sie muss","sie / Sie müssen"]])}
@@ -3492,7 +3524,7 @@ const WORTSCHATZ = [
 ];
 
 
-const HILFE_FA = {"verb": {"titel": "Das Verb (Tu-Wort)", "de": "Ein Verb sagt: Was macht man? Zum Beispiel: gehen, essen, spielen. Im Satz steht das Verb an Platz 2.", "bsp": "Ich spiele Fußball. – Heute spiele ich Fußball.", "fa": "فعل می‌گوید چه کاری انجام می‌شود: رفتن، خوردن، بازی کردن. در جملهٔ آلمانی فعل همیشه در جایگاه دوم می‌آید."}, "nomen": {"titel": "Das Nomen (Namen-Wort)", "de": "Ein Nomen ist ein Name für einen Menschen, ein Tier, eine Sache oder einen Ort. Man schreibt es groß. Davor steht oft der, die oder das.", "bsp": "der Mann · die Katze · das Haus", "fa": "اسم یعنی انسان، حیوان، چیز یا مکان. اسم در آلمانی همیشه با حرف بزرگ نوشته می‌شود و یک حرف تعریف (der, die, das) دارد."}, "artikel": {"titel": "der, die, das", "de": "Vor dem Nomen steht der, die oder das. Bei vielen Sachen (Plural) sagt man immer die. Lerne jedes Nomen mit der, die oder das!", "bsp": "der Tisch · die Lampe · das Bett · die Tische", "fa": "der برای مذکر، die برای مؤنث، das برای خنثی. در جمع همیشه die. هر اسم را همراه حرف تعریفش یاد بگیر!"}, "satzbau": {"titel": "Das Verb an Platz 2", "de": "Das Verb steht immer an Platz 2. Auf Platz 1 kann „ich“ stehen – oder „heute“, „morgen“, „am Montag“. Dann kommt „ich“ nach dem Verb.", "bsp": "Ich gehe heute ins Kino. – Heute gehe ich ins Kino.", "fa": "فعل همیشه در جایگاه دوم است. اگر چیز دیگری (زمان، مکان) اول جمله بیاید، فاعل بعد از فعل می‌آید."}, "perfekt": {"titel": "Das Perfekt (gestern, früher)", "de": "So sprichst du über gestern: habe oder bin an Platz 2. Das zweite Verb (ge…t / ge…en) steht am Ende. Bei gehen, fahren, kommen sagt man bin / ist.", "bsp": "Ich habe Pizza gegessen. – Ich bin nach Kiel gefahren.", "fa": "برای گذشته: haben یا sein در جایگاه دوم + صفت مفعولی (Partizip) در آخر جمله. با فعل‌های حرکتی (رفتن، با وسیله رفتن) از sein استفاده می‌شود."}, "trennbar": {"titel": "Verben mit zwei Teilen", "de": "Manche Verben haben zwei Teile: auf|stehen, ein|kaufen, an|rufen. Im Satz geht der erste Teil ans Ende.", "bsp": "aufstehen → Ich stehe um 7 Uhr auf. · Perfekt: Ich bin aufgestanden.", "fa": "در فعل‌هایی مثل aufstehen (بیدار شدن)، einkaufen (خرید کردن)، anrufen (زنگ زدن) بخش اول فعل به آخر جمله می‌رود."}, "modal": {"titel": "können, müssen, wollen …", "de": "können, müssen, wollen, dürfen, möchten stehen an Platz 2. Das zweite Verb steht ganz am Ende. Es endet auf -en.", "bsp": "Ich muss heute arbeiten. – Kannst du mir helfen?", "fa": "فعل‌های وجهی (können: توانستن، müssen: باید، wollen: خواستن، dürfen: اجازه داشتن) در جایگاه دوم می‌آیند و فعل دوم به شکل مصدر در آخر جمله."}, "imperativ": {"titel": "Der Imperativ: Mach das!", "de": "So sagst du: Mach das! Zu einer Person (du): Komm! Zu vielen (ihr): Kommt! Höflich (Sie): Kommen Sie!", "bsp": "Komm bitte! · Kommt bitte! · Kommen Sie bitte!", "fa": "با امر (Imperativ) از کسی می‌خواهیم کاری انجام دهد. برای du: Mach! – برای ihr: Macht! – مؤدبانه: Machen Sie!"}, "akkusativ": {"titel": "Akkusativ: Wen? Was?", "de": "Frage: Wen? oder Was? Dann wird der zu den und ein zu einen. die und das bleiben gleich.", "bsp": "Ich sehe den Hund. · Ich kaufe einen Apfel.", "fa": "اکوزاتیو جواب سؤال «چه کسی را؟ چه چیزی را؟» است. فقط der تغییر می‌کند: der ← den و ein ← einen. die و das همان می‌مانند."}, "dativ": {"titel": "Dativ: Wem?", "de": "Frage: Wem? Dann wird der und das zu dem. die wird zu der. Nach mit, bei, zu, von, aus kommt immer dem oder der.", "bsp": "Ich helfe dem Mann. · Ich fahre mit der U-Bahn.", "fa": "داتیو جواب «به چه کسی؟» است. der/das ← dem، die ← der، جمع ← den. بعد از mit، bei، zu، von، aus همیشه داتیو می‌آید."}, "wowohin": {"titel": "Wo? oder Wohin?", "de": "Wo? = Es ist schon da. Es bewegt sich nicht. Dann: dem / der. Wohin? = Ich gehe oder lege etwas an einen Ort. Dann: den / die / das.", "bsp": "Das Buch liegt auf dem Tisch. – Ich lege das Buch auf den Tisch.", "fa": "Wo? (کجا؟) یعنی مکان بدون حرکت ← داتیو (dem/der). Wohin? (به کجا؟) یعنی حرکت به سمت جایی ← اکوزاتیو (den/die/das)."}, "praep": {"titel": "nach, zu, in", "de": "nach + Stadt oder Land: nach Kiel. zu + Person oder Ort: zum Arzt, zur Schule. in + Gebäude: ins Kino.", "bsp": "Ich fahre nach Hamburg. · Ich gehe zum Arzt. · Wir gehen ins Kino.", "fa": "nach برای شهر و کشور (nach Kiel). zu برای آدم یا جا (zum Arzt: پیش دکتر). in برای ساختمان (ins Kino: به سینما)."}, "etwas": {"titel": "etwas · nichts · alles", "de": "etwas = eine Sache, ein bisschen. nichts = null, gar nichts. alles = jede Sache, 100 %.", "bsp": "Hast du etwas gekauft? – Nein, nichts. · Wir haben alles verstanden.", "fa": "etwas یعنی «چیزی، کمی». nichts یعنی «هیچ‌چیز». alles یعنی «همه‌چیز»."}, "welch": {"titel": "Welcher? – Der da!", "de": "Mit welcher? welches? welche? fragst du: Welches von vielen? In der Antwort sagst du nur der, die oder das. Das Nomen sagst du nicht noch einmal.", "bsp": "Welcher Ring gefällt dir? – Der links. · Welchen Hut kaufst du? – Den da.", "fa": "با welcher/welches/welche می‌پرسیم «کدام؟». در جواب به جای اسم فقط حرف تعریف می‌آید: Der links (آن سمت چپی)."}, "vorstellen": {"titel": "du oder Sie?", "de": "Mit Freunden, Familie, Kindern und oft unter Kollegen sagt man du. Mit fremden Erwachsenen, im Amt, in der Bank oder beim Arzt sagt man Sie. Sie schreibt man immer groß.", "bsp": "Wie heißt du? – Wie heißen Sie? · Kennt ihr euch? – Kennen Sie sich?", "fa": "با دوستان، خانواده، بچه‌ها و اغلب بین همکاران «du» (تو) می‌گوییم. با بزرگسالانی که نمی‌شناسیم، در اداره، بانک یا نزد پزشک «Sie» (شما) می‌گوییم. Sie همیشه با حرف بزرگ نوشته می‌شود."}, "weil": {"titel": "weil: Warum?", "de": "Mit weil sagst du einen Grund (Warum?). Nach weil steht das Verb ganz am Ende. Vor weil steht ein Komma.", "bsp": "Ich bin müde, weil ich spät ins Bett gegangen bin. · Betty geht früh schlafen, weil die Arbeit morgen früh anfängt.", "fa": "با weil (چون، زیرا) دلیل را می‌گوییم (چرا؟). بعد از weil فعل صرف‌شده به آخر جمله می‌رود. قبل از weil ویرگول می‌آید."}, "dativverb": {"titel": "Verben mit Dativ", "de": "Nach helfen, danken, gefallen, gehören und schmecken kommt der Dativ (Wem?): mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen – oder dem / der / den.", "bsp": "Ich helfe dir. · Die Socken gefallen mir. · Der Wagen gehört dem Mann.", "fa": "بعد از فعل‌های helfen (کمک کردن)، danken (تشکر کردن)، gefallen (خوش آمدن)، gehören (مال کسی بودن)، schmecken (مزه دادن) داتیو می‌آید (به چه کسی؟): mir, dir, ihm, ihr … یا dem / der."}, "datakk": {"titel": "Wem? + Was? (Dativ und Akkusativ)", "de": "Bei geben, zeigen, erklären, bringen, schenken, schicken, schreiben und wünschen gibt es oft zwei Teile: eine Person im Dativ (Wem?) und eine Sache im Akkusativ (Was?). Meistens kommt zuerst die Person, dann die Sache.", "bsp": "Der Teamleiter erklärt dem Mitarbeiter die Arbeit. · Ich schenke meiner Mutter einen Schal.", "fa": "در فعل‌هایی مثل geben (دادن)، zeigen (نشان دادن)، erklären (توضیح دادن)، bringen (آوردن)، schenken (هدیه دادن)، schicken (فرستادن) معمولاً دو بخش داریم: شخص در داتیو (به چه کسی؟) و چیز در آکوزاتیو (چه چیزی را؟). معمولاً اول شخص، بعد چیز."}, "hoeflich": {"titel": "Höflich bitten", "de": "So bittest du höflich: Ich möchte gern … · Ich hätte gern … · Kannst du bitte …? · Können Sie bitte …? · Kann ich bitte … haben? Das Wort bitte und eine Frage machen den Satz freundlich.", "bsp": "Gib mir das Brot! → Kannst du mir bitte das Brot geben? · Ich hätte gern einen Kaffee.", "fa": "برای درخواست مؤدبانه: Ich möchte gern … (دوست دارم …) · Ich hätte gern … (… می‌خواستم) · Kannst du bitte …? / Können Sie bitte …? (لطفاً می‌توانی/می‌توانید …؟). کلمهٔ bitte و جملهٔ پرسشی جمله را دوستانه می‌کنند."}, "wechselpraep": {"titel": "Wo? (Dativ) – Wohin? (Akkusativ)", "de": "an, auf, hinter, in, neben, über, unter, vor, zwischen: Wo? (Ort, keine Bewegung) → Dativ: auf dem Tisch, in der Tasche. Wohin? (Bewegung zu einem Ort) → Akkusativ: auf den Tisch, in die Tasche. Kurz: am = an dem, im = in dem, ans = an das, ins = in das, aufs = auf das.", "bsp": "Wo ist die Katze? – Unter dem Bett. · Wohin legst du das Kissen? – Aufs Bett.", "fa": "حروف اضافهٔ an، auf، hinter، in، neben، über، unter، vor، zwischen: با سؤال Wo? (کجا؟ – بدون حرکت) ← داتیو: auf dem Tisch (روی میز). با سؤال Wohin? (به کجا؟ – با حرکت) ← آکوزاتیو: auf den Tisch (به روی میز). کوتاه: am = an dem، im = in dem، ans = an das، ins = in das."}, "positionsverben": {"titel": "stehen – stellen · liegen – legen …", "de": "Wo? → stehen, liegen, hängen, sitzen + Dativ: Der Schrank steht an der Wand. Wohin? → stellen, legen, hängen, setzen + Akkusativ: Ich stelle den Schrank an die Wand. stehen/stellen = hoch, liegen/legen = flach, hängen = oben fest, sitzen/setzen = Menschen und Tiere.", "bsp": "Das Buch liegt auf dem Tisch. → Ich lege das Buch auf den Tisch.", "fa": "Wo? (کجا؟) ← stehen (ایستاده بودن)، liegen (خوابیده/پهن بودن)، hängen (آویزان بودن)، sitzen (نشسته بودن) + داتیو: Der Schrank steht an der Wand. Wohin? (به کجا؟) ← stellen (ایستاده گذاشتن)، legen (خوابیده گذاشتن)، hängen (آویزان کردن)، setzen (نشاندن) + آکوزاتیو: Ich stelle den Schrank an die Wand."}, "weil2": {"titel": "weil + Perfekt / Modalverb", "de": "Im weil-Satz steht das konjugierte Verb ganz am Ende. Beim Perfekt: zuerst das Partizip, dann ist / hat. Beim Modalverb: zuerst der Infinitiv, dann darf / muss / will.", "bsp": "…, weil Lilly nach Boston gegangen ist. · …, weil ich kein Haustier haben darf.", "fa": "در جملهٔ weil فعل صرف‌شده در آخر جمله می‌آید. در زمان پرفکت: اول Partizip، بعد ist / hat. با فعل‌های وجهی: اول مصدر، بعد darf / muss / will."}, "dass": {"titel": "dass: Ich finde, dass …", "de": "Nach Ich glaube, Ich finde, Ich weiß, Hast du gehört …? kann ein Satz mit dass kommen. Vor dass steht ein Komma. Im dass-Satz steht das konjugierte Verb ganz am Ende – wie bei weil.", "bsp": "Alex arbeitet jetzt in Wien. → Hast du gehört, dass Alex jetzt in Wien arbeitet? · Ich finde, dass Yoga Spaß macht.", "fa": "بعد از Ich glaube، Ich finde، Ich weiß یا Hast du gehört …? می‌تواند جمله‌ای با dass بیاید. dass یعنی «که». قبل از dass ویرگول می‌آید. در جملهٔ dass فعل صرف‌شده در آخر جمله است – مثل weil."}, "modalpraet": {"titel": "wollte, musste, konnte, durfte", "de": "So sprichst du über gestern mit Modalverben: wollen → wollte, müssen → musste, können → konnte, dürfen → durfte. Kein Umlaut (ä, ö, ü)! ich und er/sie/es haben dieselbe Form: ich wollte, er wollte. Das zweite Verb steht am Ende.", "bsp": "Ich wollte ins Kino gehen, aber ich musste arbeiten. · Wir konnten nicht kommen. · Er durfte nicht mitspielen.", "fa": "با این شکل‌ها دربارهٔ گذشته با فعل‌های وجهی حرف می‌زنی: wollen → wollte = می‌خواستم، müssen → musste = مجبور بودم، können → konnte = می‌توانستم، dürfen → durfte = اجازه داشتم. اوملاوت ä ö ü ندارد! ich و er/sie/es یک شکل دارند. فعل دوم در آخر جمله می‌آید."}, "termine": {"titel": "Termine: ab, bis, von … bis", "de": "ab = Start (danach immer): ab 18 Uhr. bis = Ende: bis 20 Uhr. von … bis = Start und Ende: von 9 bis 12 Uhr. Am + Tag: am Montag. Um + Uhrzeit: um 7 Uhr.", "bsp": "Hast du am Dienstag Zeit? – Ja, ab 17 Uhr. · Ich arbeite von 8 bis 16 Uhr. · Bis Freitag habe ich keine Zeit.", "fa": "ab = شروع، از … به بعد: ab 18 Uhr. bis = پایان، تا: bis 20 Uhr. von … bis = از … تا: von 9 bis 12 Uhr. am + روز: am Montag. um + ساعت: um 7 Uhr."}};
+const HILFE_FA = {"verb": {"titel": "Das Verb (Tu-Wort)", "de": "Ein Verb sagt: Was macht man? Zum Beispiel: gehen, essen, spielen. Im Satz steht das Verb an Platz 2.", "bsp": "Ich spiele Fußball. – Heute spiele ich Fußball.", "fa": "فعل می‌گوید چه کاری انجام می‌شود: رفتن، خوردن، بازی کردن. در جملهٔ آلمانی فعل همیشه در جایگاه دوم می‌آید.", "ar": "الفعل يقول ماذا نفعل: نذهب، نأكل، نلعب. في الجملة الألمانية يأتي الفعل دائماً في المكان الثاني.", "ru": "Глагол говорит, что мы делаем: идти, есть, играть. В немецком предложении глагол всегда стоит на втором месте.", "it": "Il verbo dice che cosa si fa: andare, mangiare, giocare. Nella frase tedesca affermativa il verbo coniugato sta sempre al secondo posto."}, "nomen": {"titel": "Das Nomen (Namen-Wort)", "de": "Ein Nomen ist ein Name für einen Menschen, ein Tier, eine Sache oder einen Ort. Man schreibt es groß. Davor steht oft der, die oder das.", "bsp": "der Mann · die Katze · das Haus", "fa": "اسم یعنی انسان، حیوان، چیز یا مکان. اسم در آلمانی همیشه با حرف بزرگ نوشته می‌شود و یک حرف تعریف (der, die, das) دارد.", "ar": "الاسم هو إنسان أو حيوان أو شيء أو مكان. في الألمانية نكتب الاسم دائماً بحرف كبير، ولكل اسم أداة تعريف (der, die, das).", "ru": "Существительное – это человек, животное, вещь или место. В немецком существительное всегда пишется с большой буквы, перед ним часто стоит der, die или das.", "it": "Il nome indica una persona, un animale, una cosa o un luogo. In tedesco il nome si scrive sempre con la lettera maiuscola e ha un articolo (der, die, das)."}, "artikel": {"titel": "der, die, das", "de": "Vor dem Nomen steht der, die oder das. Bei vielen Sachen (Plural) sagt man immer die. Lerne jedes Nomen mit der, die oder das!", "bsp": "der Tisch · die Lampe · das Bett · die Tische", "fa": "der برای مذکر، die برای مؤنث، das برای خنثی. در جمع همیشه die. هر اسم را همراه حرف تعریفش یاد بگیر!", "ar": "der للمذكر، die للمؤنث، das للمحايد. في الجمع دائماً die. تعلّم كل اسم مع أداته!", "ru": "der – мужской род, die – женский, das – средний. Во множественном числе всегда die. Учи каждое существительное вместе с артиклем!", "it": "der per il maschile, die per il femminile, das per il neutro. Al plurale sempre die. Attenzione: il genere spesso è diverso dall'italiano (il sole – die Sonne). Impara ogni nome con il suo articolo!"}, "satzbau": {"titel": "Das Verb an Platz 2", "de": "Das Verb steht immer an Platz 2. Auf Platz 1 kann „ich“ stehen – oder „heute“, „morgen“, „am Montag“. Dann kommt „ich“ nach dem Verb.", "bsp": "Ich gehe heute ins Kino. – Heute gehe ich ins Kino.", "fa": "فعل همیشه در جایگاه دوم است. اگر چیز دیگری (زمان، مکان) اول جمله بیاید، فاعل بعد از فعل می‌آید.", "ar": "الفعل دائماً في المكان الثاني. إذا بدأت الجملة بشيء آخر (زمان، مكان) يأتي الفاعل بعد الفعل.", "ru": "Глагол всегда стоит на втором месте. Если в начале стоит что-то другое (время, место), подлежащее идёт после глагола.", "it": "Il verbo sta sempre al secondo posto. Se all'inizio della frase c'è un'altra cosa (tempo, luogo), il soggetto va dopo il verbo: Heute spiele ich Fußball."}, "perfekt": {"titel": "Das Perfekt (gestern, früher)", "de": "So sprichst du über gestern: habe oder bin an Platz 2. Das zweite Verb (ge…t / ge…en) steht am Ende. Bei gehen, fahren, kommen sagt man bin / ist.", "bsp": "Ich habe Pizza gegessen. – Ich bin nach Kiel gefahren.", "fa": "برای گذشته: haben یا sein در جایگاه دوم + صفت مفعولی (Partizip) در آخر جمله. با فعل‌های حرکتی (رفتن، با وسیله رفتن) از sein استفاده می‌شود.", "ar": "للماضي: haben أو sein في المكان الثاني + التصريف الثالث (Partizip) في آخر الجملة. مع أفعال الحركة (يذهب، يسافر) نستعمل sein.", "ru": "Для прошедшего времени: haben или sein на втором месте + причастие (Partizip) в конце предложения. С глаголами движения (идти, ехать) – sein.", "it": "Per il passato: haben o sein al secondo posto + il participio (Partizip) alla fine della frase. Con i verbi di movimento (gehen, fahren) si usa sein – come «essere» in italiano: sono andato = ich bin gegangen."}, "trennbar": {"titel": "Verben mit zwei Teilen", "de": "Manche Verben haben zwei Teile: auf|stehen, ein|kaufen, an|rufen. Im Satz geht der erste Teil ans Ende.", "bsp": "aufstehen → Ich stehe um 7 Uhr auf. · Perfekt: Ich bin aufgestanden.", "fa": "در فعل‌هایی مثل aufstehen (بیدار شدن)، einkaufen (خرید کردن)، anrufen (زنگ زدن) بخش اول فعل به آخر جمله می‌رود.", "ar": "في أفعال مثل aufstehen (يستيقظ)، einkaufen (يتسوّق)، anrufen (يتصل) يذهب الجزء الأول من الفعل إلى آخر الجملة.", "ru": "У глаголов вроде aufstehen (вставать), einkaufen (делать покупки), anrufen (звонить) первая часть уходит в конец предложения.", "it": "Nei verbi come aufstehen (alzarsi), einkaufen (fare la spesa), anrufen (telefonare) la prima parte del verbo va alla fine della frase: Ich stehe um 7 Uhr auf."}, "modal": {"titel": "können, müssen, wollen …", "de": "können, müssen, wollen, dürfen, möchten stehen an Platz 2. Das zweite Verb steht ganz am Ende. Es endet auf -en.", "bsp": "Ich muss heute arbeiten. – Kannst du mir helfen?", "fa": "فعل‌های وجهی (können: توانستن، müssen: باید، wollen: خواستن، dürfen: اجازه داشتن) در جایگاه دوم می‌آیند و فعل دوم به شکل مصدر در آخر جمله.", "ar": "الأفعال الناقصة (können: يستطيع، müssen: يجب، wollen: يريد، dürfen: يُسمح) في المكان الثاني، والفعل الثاني في المصدر في آخر الجملة.", "ru": "Модальные глаголы (können – мочь, müssen – быть должным, wollen – хотеть, dürfen – иметь разрешение) стоят на втором месте, а второй глагол – в инфинитиве в конце.", "it": "I verbi modali (können: potere, müssen: dovere, wollen: volere, dürfen: avere il permesso) stanno al secondo posto e il secondo verbo va all'infinito alla fine della frase."}, "imperativ": {"titel": "Der Imperativ: Mach das!", "de": "So sagst du: Mach das! Zu einer Person (du): Komm! Zu vielen (ihr): Kommt! Höflich (Sie): Kommen Sie!", "bsp": "Komm bitte! · Kommt bitte! · Kommen Sie bitte!", "fa": "با امر (Imperativ) از کسی می‌خواهیم کاری انجام دهد. برای du: Mach! – برای ihr: Macht! – مؤدبانه: Machen Sie!", "ar": "بصيغة الأمر نطلب من شخص أن يفعل شيئاً. لـ du: Mach! – لـ ihr: Macht! – بأدب: Machen Sie!", "ru": "Повелительное наклонение – это просьба или указание. Для du: Mach! – для ihr: Macht! – вежливо: Machen Sie!", "it": "Con l'imperativo (Imperativ) chiediamo a qualcuno di fare qualcosa. Per du: Mach! – per ihr: Macht! – forma di cortesia: Machen Sie!"}, "akkusativ": {"titel": "Akkusativ: Wen? Was?", "de": "Frage: Wen? oder Was? Dann wird der zu den und ein zu einen. die und das bleiben gleich.", "bsp": "Ich sehe den Hund. · Ich kaufe einen Apfel.", "fa": "اکوزاتیو جواب سؤال «چه کسی را؟ چه چیزی را؟» است. فقط der تغییر می‌کند: der ← den و ein ← einen. die و das همان می‌مانند.", "ar": "حالة النصب (Akkusativ) تجيب عن «مَن؟ ماذا؟» (المفعول به). فقط der يتغيّر: der ← den و ein ← einen. die وdas لا يتغيّران.", "ru": "Винительный падеж (Akkusativ) отвечает на вопрос «кого? что?». Меняется только der: der → den, ein → einen. die и das не меняются.", "it": "L'accusativo risponde alla domanda «chi? che cosa?» (complemento oggetto). Cambia solo der: der → den e ein → einen. die e das restano uguali."}, "dativ": {"titel": "Dativ: Wem?", "de": "Frage: Wem? Dann wird der und das zu dem. die wird zu der. Nach mit, bei, zu, von, aus kommt immer dem oder der.", "bsp": "Ich helfe dem Mann. · Ich fahre mit der U-Bahn.", "fa": "داتیو جواب «به چه کسی؟» است. der/das ← dem، die ← der، جمع ← den. بعد از mit، bei، zu، von، aus همیشه داتیو می‌آید.", "ar": "حالة الجر (Dativ) تجيب عن «لِمَن؟». der/das ← dem، die ← der، الجمع ← den. بعد mit وbei وzu وvon وaus يأتي دائماً Dativ.", "ru": "Дательный падеж (Dativ) отвечает на вопрос «кому?». der/das → dem, die → der, множественное число → den. После mit, bei, zu, von, aus всегда Dativ.", "it": "Il dativo risponde alla domanda «a chi?». der/das → dem, die → der, plurale → den. Dopo mit, bei, zu, von, aus viene sempre il dativo."}, "wowohin": {"titel": "Wo? oder Wohin?", "de": "Wo? = Es ist schon da. Es bewegt sich nicht. Dann: dem / der. Wohin? = Ich gehe oder lege etwas an einen Ort. Dann: den / die / das.", "bsp": "Das Buch liegt auf dem Tisch. – Ich lege das Buch auf den Tisch.", "fa": "Wo? (کجا؟) یعنی مکان بدون حرکت ← داتیو (dem/der). Wohin? (به کجا؟) یعنی حرکت به سمت جایی ← اکوزاتیو (den/die/das).", "ar": "Wo? (أين؟) مكان بلا حركة ← Dativ (dem/der). Wohin? (إلى أين؟) حركة نحو مكان ← Akkusativ (den/die/das).", "ru": "Wo? (где?) – место без движения → Dativ (dem/der). Wohin? (куда?) – движение к месту → Akkusativ (den/die/das).", "it": "Wo? (dove?) indica un luogo senza movimento → dativo (dem/der). Wohin? (verso dove?) indica un movimento verso un luogo → accusativo (den/die/das)."}, "praep": {"titel": "nach, zu, in", "de": "nach + Stadt oder Land: nach Kiel. zu + Person oder Ort: zum Arzt, zur Schule. in + Gebäude: ins Kino.", "bsp": "Ich fahre nach Hamburg. · Ich gehe zum Arzt. · Wir gehen ins Kino.", "fa": "nach برای شهر و کشور (nach Kiel). zu برای آدم یا جا (zum Arzt: پیش دکتر). in برای ساختمان (ins Kino: به سینما).", "ar": "nach مع المدن والدول (nach Kiel). zu مع الأشخاص أو الأماكن (zum Arzt: إلى الطبيب). in مع المباني (ins Kino: إلى السينما).", "ru": "nach – с городами и странами (nach Kiel). zu – с людьми или местами (zum Arzt – к врачу). in – со зданиями (ins Kino – в кино).", "it": "nach per città e paesi (nach Kiel). zu per persone o luoghi (zum Arzt: dal medico). in per edifici (ins Kino: al cinema)."}, "etwas": {"titel": "etwas · nichts · alles", "de": "etwas = eine Sache, ein bisschen. nichts = null, gar nichts. alles = jede Sache, 100 %.", "bsp": "Hast du etwas gekauft? – Nein, nichts. · Wir haben alles verstanden.", "fa": "etwas یعنی «چیزی، کمی». nichts یعنی «هیچ‌چیز». alles یعنی «همه‌چیز».", "ar": "etwas تعني «شيئاً، قليلاً». nichts تعني «لا شيء». alles تعني «كل شيء».", "ru": "etwas – «что-то, немного». nichts – «ничего». alles – «всё».", "it": "etwas significa «qualcosa, un po'». nichts significa «niente». alles significa «tutto»."}, "welch": {"titel": "Welcher? – Der da!", "de": "Mit welcher? welches? welche? fragst du: Welches von vielen? In der Antwort sagst du nur der, die oder das. Das Nomen sagst du nicht noch einmal.", "bsp": "Welcher Ring gefällt dir? – Der links. · Welchen Hut kaufst du? – Den da.", "fa": "با welcher/welches/welche می‌پرسیم «کدام؟». در جواب به جای اسم فقط حرف تعریف می‌آید: Der links (آن سمت چپی).", "ar": "بـ welcher/welches/welche نسأل «أيّ؟». في الجواب نستعمل أداة التعريف بدلاً من الاسم: Der links (الذي على اليسار).", "ru": "С welcher/welches/welche спрашиваем «какой?». В ответе вместо существительного стоит только артикль: Der links (тот, что слева).", "it": "Con welcher/welches/welche chiediamo «quale?». Nella risposta al posto del nome basta l'articolo: Der links (quello a sinistra)."}, "vorstellen": {"titel": "du oder Sie?", "de": "Mit Freunden, Familie, Kindern und oft unter Kollegen sagt man du. Mit fremden Erwachsenen, im Amt, in der Bank oder beim Arzt sagt man Sie. Sie schreibt man immer groß.", "bsp": "Wie heißt du? – Wie heißen Sie? · Kennt ihr euch? – Kennen Sie sich?", "fa": "با دوستان، خانواده، بچه‌ها و اغلب بین همکاران «du» (تو) می‌گوییم. با بزرگسالانی که نمی‌شناسیم، در اداره، بانک یا نزد پزشک «Sie» (شما) می‌گوییم. Sie همیشه با حرف بزرگ نوشته می‌شود.", "ar": "مع الأصدقاء والعائلة والأطفال وغالباً بين الزملاء نقول du (أنتَ/أنتِ). مع البالغين الغرباء وفي الدوائر الرسمية والبنك وعند الطبيب نقول Sie (حضرتك). نكتب Sie دائماً بحرف كبير.", "ru": "С друзьями, семьёй, детьми и часто между коллегами говорят du (ты). С незнакомыми взрослыми, в учреждениях, в банке или у врача говорят Sie (Вы). Sie всегда пишется с большой буквы.", "it": "Con amici, famiglia, bambini e spesso tra colleghi si dice «du» (tu). Con adulti che non conosciamo, in ufficio, in banca o dal medico si dice «Sie» (Lei). Sie si scrive sempre con la lettera maiuscola."}, "weil": {"titel": "weil: Warum?", "de": "Mit weil sagst du einen Grund (Warum?). Nach weil steht das Verb ganz am Ende. Vor weil steht ein Komma.", "bsp": "Ich bin müde, weil ich spät ins Bett gegangen bin. · Betty geht früh schlafen, weil die Arbeit morgen früh anfängt.", "fa": "با weil (چون، زیرا) دلیل را می‌گوییم (چرا؟). بعد از weil فعل صرف‌شده به آخر جمله می‌رود. قبل از weil ویرگول می‌آید.", "ar": "بـ weil (لأنّ) نذكر السبب (لماذا؟). بعد weil يذهب الفعل المصرَّف إلى آخر الجملة. قبل weil نضع فاصلة.", "ru": "Словом weil (потому что) мы называем причину (Почему?). После weil глагол стоит в самом конце предложения. Перед weil ставим запятую.", "it": "Con weil (perché) diciamo il motivo (warum?). Dopo weil il verbo coniugato va alla fine della frase. Prima di weil si mette la virgola."}, "dativverb": {"titel": "Verben mit Dativ", "de": "Nach helfen, danken, gefallen, gehören und schmecken kommt der Dativ (Wem?): mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen – oder dem / der / den.", "bsp": "Ich helfe dir. · Die Socken gefallen mir. · Der Wagen gehört dem Mann.", "fa": "بعد از فعل‌های helfen (کمک کردن)، danken (تشکر کردن)، gefallen (خوش آمدن)، gehören (مال کسی بودن)، schmecken (مزه دادن) داتیو می‌آید (به چه کسی؟): mir, dir, ihm, ihr … یا dem / der.", "ar": "بعد الأفعال helfen (يساعد)، danken (يشكر)، gefallen (يُعجِب)، gehören (يخصّ)، schmecken (يكون لذيذاً) يأتي الداتيف (لِمَن؟): mir, dir, ihm, ihr … أو dem / der.", "ru": "После глаголов helfen (помогать), danken (благодарить), gefallen (нравиться), gehören (принадлежать), schmecken (быть вкусным) идёт дательный падеж (Кому?): mir, dir, ihm, ihr … или dem / der.", "it": "Dopo i verbi helfen (aiutare), danken (ringraziare), gefallen (piacere), gehören (appartenere), schmecken (piacere, del cibo) viene il dativo (a chi?): mir, dir, ihm, ihr … oppure dem / der."}, "datakk": {"titel": "Wem? + Was? (Dativ und Akkusativ)", "de": "Bei geben, zeigen, erklären, bringen, schenken, schicken, schreiben und wünschen gibt es oft zwei Teile: eine Person im Dativ (Wem?) und eine Sache im Akkusativ (Was?). Meistens kommt zuerst die Person, dann die Sache.", "bsp": "Der Teamleiter erklärt dem Mitarbeiter die Arbeit. · Ich schenke meiner Mutter einen Schal.", "fa": "در فعل‌هایی مثل geben (دادن)، zeigen (نشان دادن)، erklären (توضیح دادن)، bringen (آوردن)، schenken (هدیه دادن)، schicken (فرستادن) معمولاً دو بخش داریم: شخص در داتیو (به چه کسی؟) و چیز در آکوزاتیو (چه چیزی را؟). معمولاً اول شخص، بعد چیز.", "ar": "مع أفعال مثل geben (يعطي)، zeigen (يُري)، erklären (يشرح)، bringen (يُحضر)، schenken (يُهدي)، schicken (يرسل) يوجد غالباً جزءان: الشخص في الداتيف (لِمَن؟) والشيء في الأكوزاتيف (ماذا؟). غالباً يأتي الشخص أولاً ثم الشيء.", "ru": "С глаголами geben (давать), zeigen (показывать), erklären (объяснять), bringen (приносить), schenken (дарить), schicken (посылать) часто есть две части: человек в дательном падеже (Кому?) и вещь в винительном (Что?). Обычно сначала человек, потом вещь.", "it": "Con verbi come geben (dare), zeigen (mostrare), erklären (spiegare), bringen (portare), schenken (regalare), schicken (mandare) di solito ci sono due parti: la persona al dativo (a chi?) e la cosa all'accusativo (che cosa?). Di solito prima la persona, poi la cosa: Ich gebe dem Kind einen Apfel."}, "hoeflich": {"titel": "Höflich bitten", "de": "So bittest du höflich: Ich möchte gern … · Ich hätte gern … · Kannst du bitte …? · Können Sie bitte …? · Kann ich bitte … haben? Das Wort bitte und eine Frage machen den Satz freundlich.", "bsp": "Gib mir das Brot! → Kannst du mir bitte das Brot geben? · Ich hätte gern einen Kaffee.", "fa": "برای درخواست مؤدبانه: Ich möchte gern … (دوست دارم …) · Ich hätte gern … (… می‌خواستم) · Kannst du bitte …? / Können Sie bitte …? (لطفاً می‌توانی/می‌توانید …؟). کلمهٔ bitte و جملهٔ پرسشی جمله را دوستانه می‌کنند.", "ar": "للطلب بأدب: Ich möchte gern … (أودّ …) · Ich hätte gern … (أريد من فضلك …) · Kannst du bitte …? / Können Sie bitte …? (هل يمكنك/يمكنكم من فضلك …؟). كلمة bitte وصيغة السؤال تجعلان الجملة لطيفة.", "ru": "Вежливая просьба: Ich möchte gern … (Я бы хотел …) · Ich hätte gern … (Мне, пожалуйста, …) · Kannst du bitte …? / Können Sie bitte …? (Можешь / Можете, пожалуйста …?). Слово bitte и вопрос делают предложение вежливым.", "it": "Per chiedere con gentilezza: Ich möchte gern … (vorrei …) · Ich hätte gern … (vorrei avere …) · Kannst du bitte …? / Können Sie bitte …? (puoi/può per favore …?). La parola bitte e la domanda rendono la frase gentile."}, "wechselpraep": {"titel": "Wo? (Dativ) – Wohin? (Akkusativ)", "de": "an, auf, hinter, in, neben, über, unter, vor, zwischen: Wo? (Ort, keine Bewegung) → Dativ: auf dem Tisch, in der Tasche. Wohin? (Bewegung zu einem Ort) → Akkusativ: auf den Tisch, in die Tasche. Kurz: am = an dem, im = in dem, ans = an das, ins = in das, aufs = auf das.", "bsp": "Wo ist die Katze? – Unter dem Bett. · Wohin legst du das Kissen? – Aufs Bett.", "fa": "حروف اضافهٔ an، auf، hinter، in، neben، über، unter، vor، zwischen: با سؤال Wo? (کجا؟ – بدون حرکت) ← داتیو: auf dem Tisch (روی میز). با سؤال Wohin? (به کجا؟ – با حرکت) ← آکوزاتیو: auf den Tisch (به روی میز). کوتاه: am = an dem، im = in dem، ans = an das، ins = in das.", "ar": "حروف الجر an، auf، hinter، in، neben، über، unter، vor، zwischen: مع السؤال Wo? (أين؟ – بدون حركة) ← داتيف: auf dem Tisch (على الطاولة). مع السؤال Wohin? (إلى أين؟ – مع حركة) ← أكوزاتيف: auf den Tisch (إلى الطاولة). اختصار: am = an dem، im = in dem، ans = an das، ins = in das.", "ru": "Предлоги an, auf, hinter, in, neben, über, unter, vor, zwischen: Wo? (Где? – без движения) → Dativ: auf dem Tisch (на столе). Wohin? (Куда? – движение) → Akkusativ: auf den Tisch (на стол). Коротко: am = an dem, im = in dem, ans = an das, ins = in das.", "it": "Le preposizioni an, auf, hinter, in, neben, über, unter, vor, zwischen: con la domanda Wo? (dove? – senza movimento) → dativo: auf dem Tisch (sul tavolo). Con la domanda Wohin? (verso dove? – con movimento) → accusativo: auf den Tisch (sul tavolo, con movimento). Forme brevi: am = an dem, im = in dem, ans = an das, ins = in das."}, "positionsverben": {"titel": "stehen – stellen · liegen – legen …", "de": "Wo? → stehen, liegen, hängen, sitzen + Dativ: Der Schrank steht an der Wand. Wohin? → stellen, legen, hängen, setzen + Akkusativ: Ich stelle den Schrank an die Wand. stehen/stellen = hoch, liegen/legen = flach, hängen = oben fest, sitzen/setzen = Menschen und Tiere.", "bsp": "Das Buch liegt auf dem Tisch. → Ich lege das Buch auf den Tisch.", "fa": "Wo? (کجا؟) ← stehen (ایستاده بودن)، liegen (خوابیده/پهن بودن)، hängen (آویزان بودن)، sitzen (نشسته بودن) + داتیو: Der Schrank steht an der Wand. Wohin? (به کجا؟) ← stellen (ایستاده گذاشتن)، legen (خوابیده گذاشتن)، hängen (آویزان کردن)، setzen (نشاندن) + آکوزاتیو: Ich stelle den Schrank an die Wand.", "ar": "Wo? (أين؟) ← stehen (يقف، منتصب)، liegen (ممدود، مستلقٍ)، hängen (معلّق)، sitzen (جالس) + داتيف: Der Schrank steht an der Wand. Wohin? (إلى أين؟) ← stellen (يضع واقفاً)، legen (يضع ممدوداً)، hängen (يعلّق)، setzen (يُجلِس) + أكوزاتيف: Ich stelle den Schrank an die Wand.", "ru": "Wo? (Где?) → stehen (стоять), liegen (лежать), hängen (висеть), sitzen (сидеть) + Dativ: Der Schrank steht an der Wand. Wohin? (Куда?) → stellen (ставить), legen (класть), hängen (вешать), setzen (сажать) + Akkusativ: Ich stelle den Schrank an die Wand.", "it": "Wo? (dove?) → stehen (stare in piedi), liegen (stare disteso), hängen (essere appeso), sitzen (stare seduto) + dativo: Der Schrank steht an der Wand. Wohin? (verso dove?) → stellen (mettere in piedi), legen (mettere disteso), hängen (appendere), setzen (mettere a sedere) + accusativo: Ich stelle den Schrank an die Wand."}, "weil2": {"titel": "weil + Perfekt / Modalverb", "de": "Im weil-Satz steht das konjugierte Verb ganz am Ende. Beim Perfekt: zuerst das Partizip, dann ist / hat. Beim Modalverb: zuerst der Infinitiv, dann darf / muss / will.", "bsp": "…, weil Lilly nach Boston gegangen ist. · …, weil ich kein Haustier haben darf.", "fa": "در جملهٔ weil فعل صرف‌شده در آخر جمله می‌آید. در زمان پرفکت: اول Partizip، بعد ist / hat. با فعل‌های وجهی: اول مصدر، بعد darf / muss / will.", "ar": "في جملة weil يأتي الفعل المصرَّف في آخر الجملة. في زمن البيرفكت: أولاً اسم المفعول (Partizip) ثم ist / hat. مع الأفعال المساعدة: أولاً المصدر ثم darf / muss / will.", "ru": "В предложении с weil спрягаемый глагол стоит в самом конце. В Perfekt: сначала Partizip, потом ist / hat. С модальным глаголом: сначала инфинитив, потом darf / muss / will.", "it": "Nella frase con weil il verbo coniugato va alla fine. Al Perfekt: prima il Partizip, poi ist / hat. Con i verbi modali: prima l'infinito, poi darf / muss / will."}, "dass": {"titel": "dass: Ich finde, dass …", "de": "Nach Ich glaube, Ich finde, Ich weiß, Hast du gehört …? kann ein Satz mit dass kommen. Vor dass steht ein Komma. Im dass-Satz steht das konjugierte Verb ganz am Ende – wie bei weil.", "bsp": "Alex arbeitet jetzt in Wien. → Hast du gehört, dass Alex jetzt in Wien arbeitet? · Ich finde, dass Yoga Spaß macht.", "fa": "بعد از Ich glaube، Ich finde، Ich weiß یا Hast du gehört …? می‌تواند جمله‌ای با dass بیاید. dass یعنی «که». قبل از dass ویرگول می‌آید. در جملهٔ dass فعل صرف‌شده در آخر جمله است – مثل weil.", "ar": "بعد Ich glaube وIch finde وIch weiß وHast du gehört …? يمكن أن تأتي جملة مع dass. معنى dass هو «أنَّ». قبل dass فاصلة. في جملة dass يأتي الفعل المصرَّف في آخر الجملة – مثل weil.", "ru": "После Ich glaube, Ich finde, Ich weiß, Hast du gehört …? может идти предложение с dass (= «что»). Перед dass ставится запятая. В предложении с dass спрягаемый глагол стоит в самом конце – как с weil.", "it": "Dopo Ich glaube, Ich finde, Ich weiß o Hast du gehört …? può venire una frase con dass. dass significa «che». Prima di dass si mette la virgola. Nella frase con dass il verbo coniugato va alla fine – come con weil."}, "modalpraet": {"titel": "wollte, musste, konnte, durfte", "de": "So sprichst du über gestern mit Modalverben: wollen → wollte, müssen → musste, können → konnte, dürfen → durfte. Kein Umlaut (ä, ö, ü)! ich und er/sie/es haben dieselbe Form: ich wollte, er wollte. Das zweite Verb steht am Ende.", "bsp": "Ich wollte ins Kino gehen, aber ich musste arbeiten. · Wir konnten nicht kommen. · Er durfte nicht mitspielen.", "fa": "با این شکل‌ها دربارهٔ گذشته با فعل‌های وجهی حرف می‌زنی: wollen → wollte = می‌خواستم، müssen → musste = مجبور بودم، können → konnte = می‌توانستم، dürfen → durfte = اجازه داشتم. اوملاوت ä ö ü ندارد! ich و er/sie/es یک شکل دارند. فعل دوم در آخر جمله می‌آید.", "ar": "هكذا تتحدّث عن الماضي مع الأفعال المساعدة: wollen → wollte = أردتُ، müssen → musste = اضطررتُ، können → konnte = استطعتُ، dürfen → durfte = سُمح لي. لا توجد أوملاوت ä ö ü! الشكل نفسه مع ich وer/sie/es. الفعل الثاني في آخر الجملة.", "ru": "Так говорят о прошлом с модальными глаголами: wollen → wollte (хотел), müssen → musste (должен был), können → konnte (мог), dürfen → durfte (было можно). Без умлаута (ä, ö, ü)! У ich и er/sie/es одна и та же форма. Второй глагол стоит в конце.", "it": "Con queste forme parli del passato con i verbi modali: wollen → wollte = volevo, müssen → musste = dovevo, können → konnte = potevo, dürfen → durfte = avevo il permesso. Niente Umlaut ä ö ü! ich e er/sie/es hanno la stessa forma. Il secondo verbo va alla fine della frase."}, "termine": {"titel": "Termine: ab, bis, von … bis", "de": "ab = Start (danach immer): ab 18 Uhr. bis = Ende: bis 20 Uhr. von … bis = Start und Ende: von 9 bis 12 Uhr. Am + Tag: am Montag. Um + Uhrzeit: um 7 Uhr.", "bsp": "Hast du am Dienstag Zeit? – Ja, ab 17 Uhr. · Ich arbeite von 8 bis 16 Uhr. · Bis Freitag habe ich keine Zeit.", "fa": "ab = شروع، از … به بعد: ab 18 Uhr. bis = پایان، تا: bis 20 Uhr. von … bis = از … تا: von 9 bis 12 Uhr. am + روز: am Montag. um + ساعت: um 7 Uhr.", "ar": "ab = البداية، من … فصاعداً: ab 18 Uhr. bis = النهاية، حتى: bis 20 Uhr. von … bis = من … إلى: von 9 bis 12 Uhr. am + اليوم: am Montag. um + الساعة: um 7 Uhr.", "ru": "ab = начало (с … и дальше): ab 18 Uhr. bis = конец (до): bis 20 Uhr. von … bis = с … до: von 9 bis 12 Uhr. am + день: am Montag. um + время: um 7 Uhr.", "it": "ab = inizio, da … in poi: ab 18 Uhr. bis = fine, fino a: bis 20 Uhr. von … bis = da … a: von 9 bis 12 Uhr. am + giorno: am Montag. um + ora: um 7 Uhr."}};
 
 /* ---------- Stationen zusammenstellen ---------- */
 (function(){
@@ -3510,22 +3542,36 @@ const HILFE_FA = {"verb": {"titel": "Das Verb (Tu-Wort)", "de": "Ein Verb sagt: 
   STATIONS.length = 0;
   ORDER.forEach(id => { const s = all.find(x => x.id === id); if (s) STATIONS.push(s); });
   all.forEach(s => { if (!STATIONS.includes(s)) STATIONS.push(s); });
+  const LP = LANG !== "fa" && window.LANGPACK;
+  if (!LP) return;
+  const mi = (arr, tr) => (tr || []).forEach((t, k) => { if (arr && arr[k]) Object.assign(arr[k], t); });
+  STATIONS.forEach(s => {
+    const p = (LP.stations || {})[s.id]; if (!p) return;
+    if (p.replace){ const keep = {id:s.id, color:s.color, de:s.de, sub:s.sub, teil:s.teil}; Object.keys(s).forEach(k => delete s[k]); Object.assign(s, JSON.parse(JSON.stringify(p.replace)), keep); if (!s.plus || !s.plus.length) delete s.plus; return; }
+    ["fa", "explain", "buildIntro"].forEach(k => { if (p[k]) s[k] = p[k]; });
+    (p.match || []).forEach((m, k) => { const o = s.match[k]; if (!o) return; if (m.fa) o.fa = m.fa; if (m.pairs) o.pairs = m.pairs; });
+    mi(s.practice, p.practice); mi(s.build, p.build); mi(s.plus, p.plus);
+    if (p.hw){ mi(s.hw.items, p.hw.items); if (p.hw.writing) Object.assign(s.hw.writing, p.hw.writing); }
+  });
+  if (LDIR === "ltr") STATIONS.forEach(s => [s.practice, s.build, s.plus || [], s.hw.items].forEach(arr => arr.forEach(it => { if (it.tip) it.tip = it.tip.replace(/←/g, "→"); })));
+  WORTSCHATZ.forEach(v => { const p = (LP.vocab || {})[v.id]; if (!p) return; if (p.fa) v.fa = p.fa; v.words.forEach(w => { if (p.words && p.words[w.de]) w.fa = p.words[w.de]; }); });
+  Object.keys(HILFE_FA).forEach(k => { const h = HILFE_FA[k]; if (h[LANG]) h.fa = h[LANG]; });
 })();
 
 const STEPS = [
-  {de:"Erklärung", fa:"توضیح"},
-  {de:"Wörter", fa:"واژه‌ها"},
-  {de:"Üben", fa:"تمرین"},
-  {de:"Sätze bauen", fa:"جمله‌سازی"},
-  {de:"Profi", fa:"چالش"},
-  {de:"Hausaufgabe", fa:"تکلیف"}
+  {de:"Erklärung", fa:UI("توضیح")},
+  {de:"Wörter", fa:UI("واژه‌ها")},
+  {de:"Üben", fa:UI("تمرین")},
+  {de:"Sätze bauen", fa:UI("جمله‌سازی")},
+  {de:"Profi", fa:UI("چالش")},
+  {de:"Hausaufgabe", fa:UI("تکلیف")}
 ];
 const HW = 5, PROFI = 4;
 const PASS = 0.7;
-const PRAISE = [["Richtig!","آفرین!"],["Super!","عالی!"],["Sehr gut!","خیلی خوب!"],["Genau!","دقیقاً!"]];
+const PRAISE = [["Richtig!",UI("آفرین!")],["Super!",UI("عالی!")],["Sehr gut!",UI("خیلی خوب!")],["Genau!",UI("دقیقاً!")]];
 const PCOL = ["#2f5aa8","#b53a50","#138a8a","#c47f00","#6d4a9c","#4f7d2a","#9c3d73","#2b7a9e"];
-const ROLES = {sohn:["Sohn","پسر"], tochter:["Tochter","دختر"], mutter:["Mutter","مادر"], vater:["Vater","پدر"], kind:["Kind","فرزند"], andere:["Andere","دیگر"]};
-const LEVELS = {basis:["Basis","پایه"], plus:["Profi","پیشرفته"]};
+const ROLES = {sohn:["Sohn",UI("پسر")], tochter:["Tochter",UI("دختر")], mutter:["Mutter",UI("مادر")], vater:["Vater",UI("پدر")], kind:["Kind",UI("فرزند")], andere:["Andere",UI("دیگر")]};
+const LEVELS = {basis:["Basis",UI("پایه")], plus:["Profi",UI("پیشرفته")]};
 
 /* ---------- Firebase ---------- */
 const firebaseConfig = {
@@ -3554,7 +3600,7 @@ const clean = o => JSON.parse(JSON.stringify(o, (k, v) => v === undefined ? null
 
 /* ---------- Profile & Speicher ---------- */
 const LKEY = "ldma-lernpfad-v1", OLDKEY = "ldma-a1-lernstationen-v1";
-function newProfile(x){ return Object.assign({code:null, name:"", level:"basis", role:"", group:"", st:{}, best:{}, voc:{}, vbest:{}, points:0}, x); }
+function newProfile(x){ return Object.assign({code:null, lang:"fa", name:"", level:"basis", role:"", group:"", st:{}, best:{}, voc:{}, vbest:{}, points:0}, x); }
 function migrateSt(st){
   const o = {};
   for (const k in st){
@@ -3662,7 +3708,7 @@ async function loginCode(raw){
   if (m.active === false){ const e = new Error("inactive"); e.code = "inactive"; throw e; }
   const [prog, best, pts, voc] = await Promise.all(["progress","best","points","vocab"].map(k => withTimeout(R(`${k}/${code}`).get(), 9000).then(s => s.val())));
   const p = L.profiles[code] || newProfile({code});
-  Object.assign(p, {code, name:m.name || code, level:m.level || "basis", role:m.role || "", group:m.group || ""});
+  Object.assign(p, {code, name:m.name || code, level:m.level || "basis", role:m.role || "", group:m.group || "", lang:LANGS[m.lang] ? m.lang : "fa"});
   p.st = mergeSt(p.st || {}, prog || {});
   p.best = mergeBest(p.best || {}, best || {});
   p.voc = mergeBest(p.voc || {}, voc || {});
@@ -3693,9 +3739,11 @@ function watchProfile(){
     if (!P || P.code !== code) return;
     if (m.exists()){
       const v = m.val();
-      if (v.active === false){ L.active = null; P = null; saveL(); renderStart("Dieser Code ist nicht mehr aktiv. · این کد دیگر فعال نیست."); return; }
+      if (v.active === false){ L.active = null; P = null; saveL(); renderStart(UI("Dieser Code ist nicht mehr aktiv. · این کد دیگر فعال نیست.")); return; }
       const lvlChanged = P.level !== (v.level || "basis");
-      Object.assign(P, {name:v.name || code, level:v.level || "basis", role:v.role || "", group:v.group || ""});
+      const nl = LANGS[v.lang] ? v.lang : "fa";
+      Object.assign(P, {name:v.name || code, level:v.level || "basis", role:v.role || "", group:v.group || "", lang:nl});
+      if (nl !== LANG){ saveL(); location.reload(); return; }
       if (lvlChanged) toast("Neue Stufe: " + LEVELS[P.level][0]);
     }
     P.st = mergeSt(P.st, pr.val() || {}); P.best = mergeBest(P.best, b.val() || {}); P.voc = mergeBest(P.voc, vc.val() || {});
@@ -3708,7 +3756,7 @@ function watchProfile(){
 let VIEW = "start";
 function renderWho(){
   const w = $("#whoBtn");
-  if (!P){ w.innerHTML = `<span class="av" style="--c:var(--muted)">?</span><span class="nm">Wer übt? · کی تمرین می‌کند؟</span>`; return; }
+  if (!P){ w.innerHTML = `<span class="av" style="--c:var(--muted)">?</span><span class="nm">${UI("Wer übt? · کی تمرین می‌کند؟")}</span>`; return; }
   const nm = P.name || "Gast";
   w.innerHTML = `<span class="av" style="--c:${colorOf(nm)}">${esc(initial(nm))}</span><span class="nm">${esc(nm)}</span><span class="pt">★ ${P.points || 0}</span>`;
   w.setAttribute("aria-label", `${nm}, ${P.points || 0} Punkte. Person wechseln`);
@@ -3721,6 +3769,16 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
 $("#whoBtn").addEventListener("click", () => renderStart());
 $("#brandBtn").addEventListener("click", () => P ? renderHome() : renderStart());
 
+/* ---------- Sprache wechseln (lädt die Seite neu) ---------- */
+function enterProfile(){
+  const want = (P && P.lang) || "fa";
+  if (want !== LANG){
+    let tried = ""; try { tried = sessionStorage.getItem("ldma-langtry") || ""; } catch(e){}
+    if (tried !== want){ try { sessionStorage.setItem("ldma-langtry", want); } catch(e){} saveL(); location.reload(); return; }
+  }
+  try { sessionStorage.removeItem("ldma-langtry"); } catch(e){}
+  renderHome();
+}
 /* ---------- Start: Wer übt? ---------- */
 function renderStart(msg){
   stopLive();
@@ -3730,32 +3788,33 @@ function renderStart(msg){
   const g = L.profiles.gast;
   const card = (k, p) => {
     const nm = p.name || "Gast", lv = LEVELS[p.level] || LEVELS.basis, rl = roleLbl(p.role);
-    return `<button class="pcard" style="--c:${colorOf(nm)}" data-prof="${esc(k)}"><span class="av">${esc(initial(nm))}</span><span><b>${esc(nm)}</b><small>${k === "gast" ? "ohne Code · بدون کد" : `${lv[0]} · ★ ${p.points || 0}`}</small></span></button>`;
+    return `<button class="pcard" style="--c:${colorOf(nm)}" data-prof="${esc(k)}"><span class="av">${esc(initial(nm))}</span><span><b>${esc(nm)}</b><small>${k === "gast" ? UI("ohne Code · بدون کد") : `${lv[0]} · ★ ${p.points || 0}`}</small></span></button>`;
   };
   $("#app").innerHTML = `
   <section class="page wrap">
+    <div class="langpick" role="group" aria-label="Sprache">${Object.entries(LANGS).map(([k, v]) => `<button class="chip${k === LANG ? " on" : ""}" data-lang="${k}" lang="${k}">${v.n}</button>`).join("")}</div>
     <h1>Wer übt heute?</h1>
-    <p class="fa h">امروز چه کسی تمرین می‌کند؟</p>
+    <p class="fa h">${UI("امروز چه کسی تمرین می‌کند؟")}</p>
     ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
     ${profs.length || g ? `<div class="pcards">${profs.map(([k, p]) => card(k, p)).join("")}${g ? card("gast", g) : ""}</div>` : ""}
     <div class="grid2">
       <div class="card">
         <h2 style="margin:0 0 4px">Mit Code anmelden</h2>
-        <p class="fa" style="margin:0">با کدی که از معلم گرفته‌ای وارد شو. پیشرفت و امتیازهایت ذخیره می‌شوند و معلم آن‌ها را می‌بیند.</p>
-        <form class="codein" id="codeForm"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="CODE" aria-label="Code"><button class="btn primary" type="submit">Anmelden<span class="fa">ورود</span></button></form>
+        <p class="fa" style="margin:0">${UI("با کدی که از معلم گرفته‌ای وارد شو. پیشرفت و امتیازهایت ذخیره می‌شوند و معلم آن‌ها را می‌بیند.")}</p>
+        <form class="codein" id="codeForm"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="CODE" aria-label="Code"><button class="btn primary" type="submit">Anmelden<span class="fa">${UI("ورود")}</span></button></form>
         <p class="err" id="codeErr" hidden></p>
-        ${db ? "" : `<p class="small-note">Keine Verbindung zum Server – Anmelden ist gerade nicht möglich. · اتصال به سرور برقرار نیست.</p>`}
+        ${db ? "" : `<p class="small-note">${UI("Keine Verbindung zum Server – Anmelden ist gerade nicht möglich. · اتصال به سرور برقرار نیست.")}</p>`}
       </div>
       <div class="card">
         <h2 style="margin:0 0 4px">Ohne Code üben</h2>
-        <p class="fa" style="margin:0">بدون کد هم می‌توانی تمرین کنی. پیشرفت فقط روی همین دستگاه ذخیره می‌شود و در جدول امتیاز نمی‌آید.</p>
-        <div class="codein"><input id="guestName" style="letter-spacing:0;text-transform:none;width:220px" maxlength="30" placeholder="Name · نام" value="${esc(g ? g.name : "")}"><button class="btn" id="guestGo">Als Gast üben<span class="fa">ادامه به‌عنوان مهمان</span></button></div>
+        <p class="fa" style="margin:0">${UI("بدون کد هم می‌توانی تمرین کنی. پیشرفت فقط روی همین دستگاه ذخیره می‌شود و در جدول امتیاز نمی‌آید.")}</p>
+        <div class="codein"><input id="guestName" style="letter-spacing:0;text-transform:none;width:220px" maxlength="30" placeholder="${UI("Name · نام")}" value="${esc(g ? g.name : "")}"><button class="btn" id="guestGo">Als Gast üben<span class="fa">${UI("ادامه به‌عنوان مهمان")}</span></button></div>
       </div>
     </div>
     ${profs.length ? `<p style="margin-top:22px"><button class="linkbtn" id="forget">Profile auf diesem Gerät verwalten</button></p>` : ""}
   </section>`;
   $("#app").querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => {
-    L.active = b.dataset.prof; P = L.profiles[L.active]; saveL(); renderWho(); watchProfile(); renderHome();
+    L.active = b.dataset.prof; P = L.profiles[L.active]; saveL(); renderWho(); watchProfile(); enterProfile();
   }));
   $("#codeForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -3764,24 +3823,30 @@ function renderStart(msg){
     try {
       const r = await loginCode($("#codeIn").value);
       renderWho(); watchProfile();
-      if (r.freshRemote && hasProgress(L.profiles.gast)) askTransfer(); else renderHome();
+      if (r.freshRemote && hasProgress(L.profiles.gast)) askTransfer(); else enterProfile();
     } catch(ex){
       const c = ex.code || ex.message;
-      err.textContent = c === "notfound" ? "Diesen Code gibt es nicht. · این کد وجود ندارد." :
-        c === "inactive" ? "Dieser Code ist nicht aktiv. · این کد فعال نیست." :
-        c === "short" ? "Bitte den ganzen Code eingeben. · لطفاً کد کامل را بنویس." :
-        "Keine Verbindung. Bitte später nochmal. · اتصال برقرار نشد. بعداً دوباره امتحان کن.";
+      err.textContent = c === "notfound" ? UI("Diesen Code gibt es nicht. · این کد وجود ندارد.") :
+        c === "inactive" ? UI("Dieser Code ist nicht aktiv. · این کد فعال نیست.") :
+        c === "short" ? UI("Bitte den ganzen Code eingeben. · لطفاً کد کامل را بنویس.") :
+        UI("Keine Verbindung. Bitte später nochmal. · اتصال برقرار نشد. بعداً دوباره امتحان کن.");
       err.hidden = false;
     } finally { btn.disabled = false; }
   });
   $("#guestGo").addEventListener("click", () => {
     const n = $("#guestName").value.trim();
-    if (!n){ toast("Bitte Namen eingeben · لطفاً نام را بنویس"); $("#guestName").focus(); return; }
+    if (!n){ toast(UI("Bitte Namen eingeben · لطفاً نام را بنویس")); $("#guestName").focus(); return; }
     if (!L.profiles.gast) L.profiles.gast = newProfile({});
-    L.profiles.gast.name = n; L.active = "gast"; P = L.profiles.gast; saveL(); renderWho(); watchProfile(); renderHome();
+    L.profiles.gast.name = n; L.profiles.gast.lang = L.lang || LANG; L.active = "gast"; P = L.profiles.gast; saveL(); renderWho(); watchProfile(); enterProfile();
   });
   const fg = $("#forget");
   if (fg) fg.addEventListener("click", manageProfiles);
+  $("#app").querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
+    const l = b.dataset.lang; if (l === LANG) return;
+    L.lang = l; L.active = null; P = null; saveL();
+    try { sessionStorage.setItem("ldma-langtry", l); } catch(e){}
+    location.reload();
+  }));
   renderWho();
   window.scrollTo(0, 0);
 }
@@ -3789,14 +3854,14 @@ function askTransfer(){
   const g = L.profiles.gast;
   const n = Object.values(g.st || {}).filter(s => s.hw && s.hw.passed).length;
   openDialog(`<h3 style="margin:0 0 6px">Fortschritt übernehmen?</h3>
-    <p class="fa">روی این دستگاه پیشرفتی بدون کد ذخیره شده است${n ? ` (${faNum(n)} گواهی)` : ""}. می‌خواهی آن را به کد خودت منتقل کنی؟</p>
-    <div class="actions"><button class="btn primary" id="tYes">Ja, übernehmen<span class="fa">بله، منتقل کن</span></button><button class="btn" id="tNo">Nein<span class="fa">نه</span></button></div>`);
-  $("#tYes").addEventListener("click", () => { transferGuest(); closeModal(); toast("Übernommen · منتقل شد"); renderHome(); });
-  $("#tNo").addEventListener("click", () => { closeModal(); renderHome(); });
+    <p class="fa">${UI("روی این دستگاه پیشرفتی بدون کد ذخیره شده است{0}. می‌خواهی آن را به کد خودت منتقل کنی؟", n ? ` ${UI("({0} گواهی)", faNum(n))}` : "")}</p>
+    <div class="actions"><button class="btn primary" id="tYes">Ja, übernehmen<span class="fa">${UI("بله، منتقل کن")}</span></button><button class="btn" id="tNo">Nein<span class="fa">${UI("نه")}</span></button></div>`);
+  $("#tYes").addEventListener("click", () => { transferGuest(); closeModal(); toast(UI("Übernommen · منتقل شد")); enterProfile(); });
+  $("#tNo").addEventListener("click", () => { closeModal(); enterProfile(); });
 }
 function manageProfiles(){
-  const rows = Object.entries(L.profiles).map(([k, p]) => `<li style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(p.name || "Gast")}</b> <span class="muted small">${k === "gast" ? "ohne Code" : esc(k)}</span></span><button class="btn" data-del="${esc(k)}" style="min-height:40px;padding:6px 12px;font-size:16px">Entfernen<span class="fa">حذف</span></button></li>`).join("");
-  openDialog(`<h3 style="margin:0 0 6px">Profile auf diesem Gerät</h3><p class="fa">حذف فقط از این دستگاه است. پیشرفت کدها روی سرور می‌ماند.</p><ul style="list-style:none;padding:0;margin:0">${rows}</ul><div class="actions"><button class="btn" id="dlgClose">Schließen<span class="fa">بستن</span></button></div>`);
+  const rows = Object.entries(L.profiles).map(([k, p]) => `<li style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(p.name || "Gast")}</b> <span class="muted small">${k === "gast" ? "ohne Code" : esc(k)}</span></span><button class="btn" data-del="${esc(k)}" style="min-height:40px;padding:6px 12px;font-size:16px">Entfernen<span class="fa">${UI("حذف")}</span></button></li>`).join("");
+  openDialog(`<h3 style="margin:0 0 6px">Profile auf diesem Gerät</h3><p class="fa">${UI("حذف فقط از این دستگاه است. پیشرفت کدها روی سرور می‌ماند.")}</p><ul style="list-style:none;padding:0;margin:0">${rows}</ul><div class="actions"><button class="btn" id="dlgClose">Schließen<span class="fa">${UI("بستن")}</span></button></div>`);
   $("#mbox").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.del;
     if (k === "gast" && !b.dataset.armed){ b.dataset.armed = "1"; b.firstChild.textContent = "Sicher? Gast-Fortschritt geht verloren"; return; }
@@ -3822,12 +3887,12 @@ function openStation(i, step){
   const app = $("#app");
   app.innerHTML = `
   <section class="station wrap">
-    <button class="back" id="backBtn">‹ Lernpfad <span class="fa" style="font-size:14px">مسیر یادگیری</span></button>
+    <button class="back" id="backBtn">‹ Lernpfad <span class="fa" style="font-size:14px">${UI("مسیر یادگیری")}</span></button>
     <div class="sthead">
       <div class="big">${i+1}</div>
       <div><h2>${s.de}</h2><p>${s.sub}</p><p class="fa">${s.fa}</p></div>
     </div>
-    <nav class="steps" aria-label="Schritte">${visible.map((k, n) => { const p = STEPS[k]; const opt = k === PROFI && P.level !== "plus"; return `<button class="stepbtn${d.steps[k] ? " done" : ""}${k === step ? " active" : ""}" data-step="${k}" ${k === step ? 'aria-current="step"' : ""}><span class="n">${d.steps[k] ? "✓" : (k === PROFI ? "★" : n + 1 - (k > PROFI && s.plus ? 1 : 0))}</span><span class="l">${p.de}<span class="fa">${p.fa}</span>${opt ? `<span class="opt-l">freiwillig · اختیاری</span>` : ""}</span></button>`; }).join("")}</nav>
+    <nav class="steps" aria-label="Schritte">${visible.map((k, n) => { const p = STEPS[k]; const opt = k === PROFI && P.level !== "plus"; return `<button class="stepbtn${d.steps[k] ? " done" : ""}${k === step ? " active" : ""}" data-step="${k}" ${k === step ? 'aria-current="step"' : ""}><span class="n">${d.steps[k] ? "✓" : (k === PROFI ? "★" : n + 1 - (k > PROFI && s.plus ? 1 : 0))}</span><span class="l">${p.de}<span class="fa">${p.fa}</span>${opt ? `<span class="opt-l">${UI("freiwillig · اختیاری")}</span>` : ""}</span></button>`; }).join("")}</nav>
     <div class="panel" id="panel"></div>
   </section>`;
   $("#backBtn").addEventListener("click", () => renderPath(s.teil));
@@ -3843,8 +3908,8 @@ const wrongPack = list => list.slice(0, 15).map(it => ({q:String(it.t === "b" ? 
 
 function stepExplain(s, panel, i){
   const t0 = Date.now();
-  panel.innerHTML = `<h3>Erklärung</h3><div class="intro fa">توضیح را با دقت بخوان.${AUDIO ? " روی دکمهٔ صدا بزن تا جمله را بشنوی." : ""}</div>${s.explain}
-    <div class="actions"><button class="btn primary" id="gotIt">Verstanden – zu den Wörtern<span class="fa">فهمیدم، برویم سراغ واژه‌ها</span></button></div>`;
+  panel.innerHTML = `<h3>Erklärung</h3><div class="intro fa">${UI("توضیح را با دقت بخوان.{0}", AUDIO ? UI(" روی دکمهٔ صدا بزن تا جمله را بشنوی.") : "")}</div>${s.explain}
+    <div class="actions"><button class="btn primary" id="gotIt">Verstanden – zu den Wörtern<span class="fa">${UI("فهمیدم، برویم سراغ واژه‌ها")}</span></button></div>`;
   $("#gotIt").addEventListener("click", () => {
     const first = !st(s.id).steps[0];
     markStep(s.id, 0);
@@ -3856,48 +3921,48 @@ function stepExplain(s, panel, i){
 
 function stepMatch(s, panel, i){
   const t0 = Date.now();
-  panel.innerHTML = `<h3>Wörter: Paare finden</h3><div class="intro fa">اول روی یک کلمهٔ آلمانی بزن، بعد روی معنی درستش.${AUDIO ? " کلمه‌های آلمانی را هم می‌شنوی." : ""}</div><div id="mhost"></div><div id="mdone"></div>`;
+  panel.innerHTML = `<h3>Wörter: Paare finden</h3><div class="intro fa">${UI("اول روی یک کلمهٔ آلمانی بزن، بعد روی معنی درستش.{0}", AUDIO ? UI(" کلمه‌های آلمانی را هم می‌شنوی.") : "")}</div><div id="mhost"></div><div id="mdone"></div>`;
   renderMatch($("#mhost"), s.match, errors => {
     markStep(s.id, 1);
     const perfectSets = errors.filter(e => e === 0).length;
     improve(s.id, "m", s.match.length * 2 + perfectSets, 1);
     logEv({k:"match", s:s.id, c:perfectSets, n:s.match.length, e:errors.reduce((a, b) => a + b, 0), sec:Math.round((Date.now() - t0) / 1000)});
-    $("#mdone").innerHTML = `<div class="fb ok"><strong>Alle Paare gefunden!</strong> <span class="fa">همهٔ جفت‌ها را پیدا کردی!</span></div>` + nextBtn(i, 2, "Weiter zum Üben", "برویم تمرین کنیم");
+    $("#mdone").innerHTML = `<div class="fb ok"><strong>Alle Paare gefunden!</strong> <span class="fa">${UI("همهٔ جفت‌ها را پیدا کردی!")}</span></div>` + nextBtn(i, 2, "Weiter zum Üben", UI("برویم تمرین کنیم"));
     wireGo($("#mdone"), i);
   });
 }
 
 function stepPractice(s, panel, i){
-  panel.innerHTML = `<h3>Üben</h3><div class="intro fa">جواب درست را انتخاب کن یا بنویس. اگر اشتباه کنی، اشکالی ندارد: آن سؤال دوباره در آخر می‌آید. هر جواب درست در بار اول یک امتیاز دارد.</div><div id="qhost"></div>`;
+  panel.innerHTML = `<h3>Üben</h3><div class="intro fa">${UI("جواب درست را انتخاب کن یا بنویس. اگر اشتباه کنی، اشکالی ندارد: آن سؤال دوباره در آخر می‌آید. هر جواب درست در بار اول یک امتیاز دارد.")}</div><div id="qhost"></div>`;
   runQuiz($("#qhost"), s.practice, "practice", res => {
     markStep(s.id, 2);
     improve(s.id, "p", res.firstOk, 1);
     logEv({k:"practice", s:s.id, c:res.firstOk, n:res.total, sec:res.sec, w:wrongPack(res.wrongList)});
-    $("#qhost").innerHTML = `<div class="fb ok"><strong>Alle Aufgaben gelöst!</strong> <span class="fa">همهٔ تمرین‌ها را حل کردی! ${faNum(res.firstOk)} از ${faNum(res.total)} در بار اول درست.</span></div>` + nextBtn(i, 3, "Weiter zum Satzbau", "برویم جمله بسازیم") + `<div class="actions"><button class="btn" id="again">Nochmal üben<span class="fa">دوباره تمرین کن</span></button></div>`;
+    $("#qhost").innerHTML = `<div class="fb ok"><strong>Alle Aufgaben gelöst!</strong> <span class="fa">${UI("همهٔ تمرین‌ها را حل کردی! {0} از {1} در بار اول درست.", faNum(res.firstOk), faNum(res.total))}</span></div>` + nextBtn(i, 3, "Weiter zum Satzbau", UI("برویم جمله بسازیم")) + `<div class="actions"><button class="btn" id="again">Nochmal üben<span class="fa">${UI("دوباره تمرین کن")}</span></button></div>`;
     wireGo($("#qhost"), i);
     $("#again").addEventListener("click", () => stepPractice(s, panel, i));
   });
 }
 
 function stepBuild(s, panel, i){
-  panel.innerHTML = `<h3>Sätze bauen</h3><div class="intro fa">${s.buildIntro || "جملهٔ فارسی را بخوان و با زدن روی کلمه‌ها جملهٔ آلمانی را به ترتیب درست بساز."} برای برداشتن یک کلمه، دوباره رویش بزن.</div><div id="qhost"></div>`;
+  panel.innerHTML = `<h3>Sätze bauen</h3><div class="intro fa">${UI("{0} برای برداشتن یک کلمه، دوباره رویش بزن.", s.buildIntro || UI("جملهٔ فارسی را بخوان و با زدن روی کلمه‌ها جملهٔ آلمانی را به ترتیب درست بساز."))}</div><div id="qhost"></div>`;
   runQuiz($("#qhost"), s.build.map(b => Object.assign({t:"b"}, b)), "practice", res => {
     markStep(s.id, 3);
     improve(s.id, "b", res.firstOk, 1);
     logEv({k:"build", s:s.id, c:res.firstOk, n:res.total, sec:res.sec, w:wrongPack(res.wrongList)});
     const nx = nextAfterBuild(s);
-    $("#qhost").innerHTML = `<div class="fb ok"><strong>Alle Sätze richtig!</strong> <span class="fa">همهٔ جمله‌ها درست شد!</span></div>` + (nx === PROFI ? nextBtn(i, PROFI, "Zur Profi-Runde", "برویم سراغ چالش") + nextBtn(i, HW, "Direkt zur Hausaufgabe", "مستقیم به تکلیف") : nextBtn(i, HW, "Zur Hausaufgabe", "برویم سراغ تکلیف"));
+    $("#qhost").innerHTML = `<div class="fb ok"><strong>Alle Sätze richtig!</strong> <span class="fa">${UI("همهٔ جمله‌ها درست شد!")}</span></div>` + (nx === PROFI ? nextBtn(i, PROFI, "Zur Profi-Runde", UI("برویم سراغ چالش")) + nextBtn(i, HW, "Direkt zur Hausaufgabe", UI("مستقیم به تکلیف")) : nextBtn(i, HW, "Zur Hausaufgabe", UI("برویم سراغ تکلیف")));
     wireGo($("#qhost"), i);
   }, true);
 }
 
 function stepProfi(s, panel, i){
-  panel.innerHTML = `<h3>Profi-Runde ★</h3><div class="intro fa">این تمرین‌ها سخت‌ترند و راهنمای فارسی کمتری دارند. هر جواب درست در بار اول <b>دو امتیاز</b> دارد. ${P.level === "plus" ? "در سطح پیشرفته این بخش جزو مسیر توست." : "این بخش اختیاری است."}</div><div id="qhost"></div>`;
+  panel.innerHTML = `<h3>Profi-Runde ★</h3><div class="intro fa">${UI("این تمرین‌ها سخت‌ترند و راهنمای فارسی کمتری دارند. هر جواب درست در بار اول <b>دو امتیاز</b> دارد. {0}", P.level === "plus" ? UI("در سطح پیشرفته این بخش جزو مسیر توست.") : UI("این بخش اختیاری است."))}</div><div id="qhost"></div>`;
   runQuiz($("#qhost"), s.plus, "practice", res => {
     markStep(s.id, PROFI);
     improve(s.id, "x", res.firstOk, 2);
     logEv({k:"plus", s:s.id, c:res.firstOk, n:res.total, sec:res.sec, w:wrongPack(res.wrongList)});
-    $("#qhost").innerHTML = `<div class="fb ok"><strong>Profi-Runde geschafft!</strong> <span class="fa">چالش را تمام کردی! ${faNum(res.firstOk)} از ${faNum(res.total)} در بار اول درست.</span></div>` + nextBtn(i, HW, "Zur Hausaufgabe", "برویم سراغ تکلیف") + `<div class="actions"><button class="btn" id="again">Nochmal<span class="fa">دوباره</span></button></div>`;
+    $("#qhost").innerHTML = `<div class="fb ok"><strong>Profi-Runde geschafft!</strong> <span class="fa">${UI("چالش را تمام کردی! {0} از {1} در بار اول درست.", faNum(res.firstOk), faNum(res.total))}</span></div>` + nextBtn(i, HW, "Zur Hausaufgabe", UI("برویم سراغ تکلیف")) + `<div class="actions"><button class="btn" id="again">Nochmal<span class="fa">${UI("دوباره")}</span></button></div>`;
     wireGo($("#qhost"), i);
     $("#again").addEventListener("click", () => stepProfi(s, panel, i));
   });
@@ -3984,7 +4049,7 @@ function renderItem(w, it, onAnswer){
     });
   } else if (it.t === "w"){
     w.innerHTML = `<div class="qprompt" lang="de">${gapHtml(it.q)}${it.base ? ` <span class="base">(${esc(it.base)})</span>` : ""}</div>
-      <div class="winput"><input type="text" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort"><button class="btn primary chk">Prüfen<span class="fa">بررسی</span></button></div>
+      <div class="winput"><input type="text" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort"><button class="btn primary chk">Prüfen<span class="fa">${UI("بررسی")}</span></button></div>
       <div class="keys">${["ä","ö","ü","ß"].map(k => `<button type="button" data-k="${k}" aria-label="${k} einfügen">${k}</button>`).join("")}</div>`;
     const inp = w.querySelector("input"), chk = w.querySelector(".chk");
     w.querySelectorAll("[data-k]").forEach(k => k.addEventListener("click", () => {
@@ -4007,7 +4072,7 @@ function renderItem(w, it, onAnswer){
   } else {
     w.innerHTML = `<p class="fa" style="font-size:20px;font-weight:700;margin:0 0 4px">${it.fa}</p><p class="muted small" style="margin:0 0 12px">Bilde den Satz auf Deutsch.</p>
       <div class="bline" lang="de" aria-live="polite"></div><div class="bbank" lang="de"></div>
-      <div class="actions"><button class="btn primary chk">Prüfen<span class="fa">بررسی</span></button><button class="btn rst">Zurücksetzen<span class="fa">از نو</span></button></div>`;
+      <div class="actions"><button class="btn primary chk">Prüfen<span class="fa">${UI("بررسی")}</span></button><button class="btn rst">Zurücksetzen<span class="fa">${UI("از نو")}</span></button></div>`;
     const line = w.querySelector(".bline"), bank = w.querySelector(".bbank");
     let order = shuffle(it.w.map((x, k) => k));
     for (let t = 0; t < 6 && it.a.some(a => norm(a) === norm(order.map(k => it.w[k]).join(" "))); t++) order = shuffle(order);
@@ -4037,12 +4102,12 @@ function feedbackHtml(it, ok, opt){
   const pr = PRAISE[Math.floor(Math.random() * PRAISE.length)];
   return (ok
     ? `<strong>${pr[0]}</strong> <span class="fa">${pr[1]}</span>`
-    : `<strong>Nicht ganz.</strong> <span class="fa">نه کاملاً. جواب درست:</span>`)
+    : `<strong>Nicht ganz.</strong> <span class="fa">${UI("نه کاملاً. جواب درست:")}</span>`)
     + `<p class="sol" lang="de">${AUDIO ? `<button class="say" data-say="${esc(it.say || sol)}" aria-label="Vorlesen">${ICON}</button>` : ""}<b dir="auto">${esc(sol)}</b>${it.say && it.say !== sol ? ` <span class="muted">(${esc(it.say)})</span>` : ""}</p>`
     + (it.fa && it.t !== "b" && !it.art ? `<p class="fa">${it.fa}</p>` : "")
     + (!ok && it.tip ? `<p class="fa">💡 ${it.tip}</p>` : "")
     + (opt.extra || "")
-    + `<div class="actions" style="margin-top:10px"><button class="btn primary nx">${opt.nextDe || "Weiter"}<span class="fa">${opt.nextFa || "بعدی"}</span></button></div>`;
+    + `<div class="actions" style="margin-top:10px"><button class="btn primary nx">${opt.nextDe || "Weiter"}<span class="fa">${opt.nextFa || UI("بعدی")}</span></button></div>`;
 }
 function runQuiz(host, items, mode, onFinish){
   const hw = mode === "hw";
@@ -4080,7 +4145,7 @@ function runQuiz(host, items, mode, onFinish){
       }
       const fb = document.createElement("div");
       fb.className = "fb " + (ok ? "ok" : "bad");
-      fb.innerHTML = feedbackHtml(it, ok, {extra: !ok && !hw ? `<p class="fa small muted">این سؤال دوباره در آخر می‌آید.</p>` : ""});
+      fb.innerHTML = feedbackHtml(it, ok, {extra: !ok && !hw ? `<p class="fa small muted">${UI("این سؤال دوباره در آخر می‌آید.")}</p>` : ""});
       w.append(fb);
       const nx = fb.querySelector(".nx");
       nx.addEventListener("click", next);
@@ -4098,13 +4163,13 @@ function stepHomework(s, panel, i){
   const passed = d.hw && d.hw.passed;
   panel.innerHTML = `<div class="hwbox">
     <h3>Hausaufgabe</h3>
-    <div class="intro fa">این تکلیف ${faNum(s.hw.items.length)} سؤال و یک تمرین نوشتاری دارد. به هر سؤال فقط <b>یک بار</b> جواب می‌دهی. اگر حداقل ${faNum(Math.ceil(PASS * s.hw.items.length))} جواب درست بدهی و تمرین نوشتاری را کامل کنی، <b>گواهی</b> می‌گیری.${P.code ? " متن تو برای معلم هم فرستاده می‌شود." : ""}</div>
+    <div class="intro fa">${UI("این تکلیف {0} سؤال و یک تمرین نوشتاری دارد. به هر سؤال فقط <b>یک بار</b> جواب می‌دهی. اگر حداقل {1} جواب درست بدهی و تمرین نوشتاری را کامل کنی، <b>گواهی</b> می‌گیری.{2}", faNum(s.hw.items.length), faNum(Math.ceil(PASS * s.hw.items.length)), P.code ? UI(" متن تو برای معلم هم فرستاده می‌شود.") : "")}</div>
     <p>${s.hw.items.length} Aufgaben + 1 Schreibaufgabe. Ab ${Math.ceil(PASS * s.hw.items.length)} richtigen Antworten bekommst du dein Zertifikat.</p>
-    ${passed ? `<div class="fb ok"><strong>Schon geschafft!</strong> <span class="fa">این تکلیف را قبلاً انجام داده‌ای.</span><p>Ergebnis: ${d.hw.score} von ${d.hw.total} · ${esc(d.hw.date)}</p></div>` : ""}
-    <div class="field"><label for="hwName">Dein Name für das Zertifikat <span class="fa small">نام تو برای گواهی</span></label><input id="hwName" value="${esc(P.name || "")}" autocomplete="name" ${P.code ? "readonly" : ""}></div>
+    ${passed ? `<div class="fb ok"><strong>Schon geschafft!</strong> <span class="fa">${UI("این تکلیف را قبلاً انجام داده‌ای.")}</span><p>Ergebnis: ${d.hw.score} von ${d.hw.total} · ${esc(d.hw.date)}</p></div>` : ""}
+    <div class="field"><label for="hwName">Dein Name für das Zertifikat <span class="fa small">${UI("نام تو برای گواهی")}</span></label><input id="hwName" value="${esc(P.name || "")}" autocomplete="name" ${P.code ? "readonly" : ""}></div>
     <div class="actions">
-      ${passed ? `<button class="btn primary" id="showCert">Zertifikat ansehen<span class="fa">دیدن گواهی</span></button>` : ""}
-      <button class="btn ${passed ? "" : "primary"}" id="startHw">${passed ? "Nochmal machen" : "Hausaufgabe starten"}<span class="fa">${passed ? "دوباره انجام بده" : "شروع تکلیف"}</span></button>
+      ${passed ? `<button class="btn primary" id="showCert">Zertifikat ansehen<span class="fa">${UI("دیدن گواهی")}</span></button>` : ""}
+      <button class="btn ${passed ? "" : "primary"}" id="startHw">${passed ? "Nochmal machen" : "Hausaufgabe starten"}<span class="fa">${passed ? UI("دوباره انجام بده") : UI("شروع تکلیف")}</span></button>
     </div></div>`;
   const nm = $("#hwName");
   nm.addEventListener("input", () => { if (!P.code){ P.name = nm.value.trim(); saveL(); renderWho(); } });
@@ -4123,8 +4188,8 @@ function hwResult(s, panel, i, res){
     logEv({k:"hw", s:s.id, c:res.correct, n:res.total, sec:res.sec, ok:false, w:wrongPack(res.wrongList)});
     panel.innerHTML = `<div class="hwbox"><h3>Ergebnis</h3><div class="score">${res.correct} / ${res.total}</div>
       <p>Das sind ${pct} %. Für das Zertifikat brauchst du mindestens ${Math.ceil(PASS * res.total)} richtige Antworten.</p>
-      <p class="fa">این بار کافی نبود. اشکالی ندارد! یک بار دیگر بخش «تمرین» را انجام بده و دوباره امتحان کن. تو می‌توانی! 💪</p>
-      <div class="actions"><button class="btn primary" id="retry">Nochmal versuchen<span class="fa">دوباره امتحان کن</span></button><button class="btn" id="toPractice">Zurück zum Üben<span class="fa">برگرد به تمرین</span></button></div></div>`;
+      <p class="fa">${UI("این بار کافی نبود. اشکالی ندارد! یک بار دیگر بخش «تمرین» را انجام بده و دوباره امتحان کن. تو می‌توانی! 💪")}</p>
+      <div class="actions"><button class="btn primary" id="retry">Nochmal versuchen<span class="fa">${UI("دوباره امتحان کن")}</span></button><button class="btn" id="toPractice">Zurück zum Üben<span class="fa">${UI("برگرد به تمرین")}</span></button></div></div>`;
     $("#retry").addEventListener("click", () => { panel.innerHTML = `<h3>Hausaufgabe</h3><div id="qhost"></div>`; runQuiz($("#qhost"), s.hw.items, "hw", r => hwResult(s, panel, i, r)); });
     $("#toPractice").addEventListener("click", () => goNext(i, 2));
     return;
@@ -4132,14 +4197,14 @@ function hwResult(s, panel, i, res){
   const wr = s.hw.writing;
   const t1 = Date.now();
   panel.innerHTML = `<div class="hwbox"><h3>Super, ${res.correct} von ${res.total} richtig!</h3>
-    <p class="fa">آفرین! حالا فقط تمرین نوشتاری مانده. متن تو روی گواهی چاپ می‌شود${P.code ? " و برای معلم فرستاده می‌شود" : " تا معلمت آن را ببیند"}.</p>
+    <p class="fa">${UI("آفرین! حالا فقط تمرین نوشتاری مانده. متن تو روی گواهی چاپ می‌شود{0}.", P.code ? UI(" و برای معلم فرستاده می‌شود") : UI(" تا معلمت آن را ببیند"))}</p>
     <h4 style="margin:18px 0 4px;font-size:22px">Schreibaufgabe</h4>
     <p style="margin:0">${esc(wr.de)}</p>
     <p class="fa">${wr.fa}</p>
     <p class="muted small">Beispiel: <span lang="de">${esc(wr.ex)}</span></p>
     <textarea id="wtext" lang="de" spellcheck="false" placeholder="Schreib hier …" maxlength="700"></textarea>
     <div class="wc" id="wc">0 von ${wr.min} Wörtern</div>
-    <div class="actions"><button class="btn primary" id="submitHw" disabled>Abgeben und Zertifikat erhalten<span class="fa">تحویل بده و گواهی بگیر</span></button></div></div>`;
+    <div class="actions"><button class="btn primary" id="submitHw" disabled>Abgeben und Zertifikat erhalten<span class="fa">${UI("تحویل بده و گواهی بگیر")}</span></button></div></div>`;
   const ta = $("#wtext"), wc = $("#wc"), sub = $("#submitHw");
   const upd = () => {
     const words = ta.value.trim().split(/\s+/).filter(Boolean).length;
@@ -4190,7 +4255,7 @@ async function drawCertificate(i){
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
   const DE = (w, px) => `${w} ${px}px Calibri, Carlito, Vazirmatn, sans-serif`;
-  const FA = (w, px) => `${w} ${px}px Vazirmatn, Tahoma, sans-serif`;
+  const FA = (w, px) => LDIR === "rtl" ? `${w} ${px}px Vazirmatn, Tahoma, sans-serif` : `${w} ${px}px Calibri, Carlito, sans-serif`;
   const center = (t, y, font, color, dir) => { x.font = font; x.fillStyle = color; x.textAlign = "center"; x.direction = dir || "ltr"; x.fillText(t, W / 2, y); x.direction = "ltr"; };
   const isFa = t => /[؀-ۿ]/.test(t);
 
@@ -4215,7 +4280,7 @@ async function drawCertificate(i){
   }
 
   center("Zertifikat", 440, DE(700, 118), "#18213b");
-  center("گواهی‌نامه", 520, FA(700, 50), col, "rtl");
+  center(UI("گواهی‌نامه"), 520, FA(700, 50), col, LDIR);
   center("Hiermit wird bestätigt, dass", 620, DE(400, 38), "#18213b");
   const name = hw.name || P.name || "";
   let nsize = 84; x.font = (isFa(name) ? FA(800, nsize) : DE(700, nsize));
@@ -4227,7 +4292,7 @@ async function drawCertificate(i){
   while (x.measureText(ttl).width > W - 220 && tsize > 30){ tsize -= 2; x.font = DE(700, tsize); }
   center(ttl, 905, x.font, col);
   center("erfolgreich abgeschlossen hat.", 970, DE(400, 38), "#18213b");
-  center("آفرین! تکلیف این ایستگاه را با موفقیت انجام دادی.", 1035, FA(500, 32), "#56607a", "rtl");
+  center(UI("آفرین! تکلیف این ایستگاه را با موفقیت انجام دادی."), 1035, FA(500, 32), "#56607a", LDIR);
   const pct = Math.round(hw.score / hw.total * 100);
   x.fillStyle = "#f5f7fb"; x.beginPath(); x.roundRect ? x.roundRect(170, 1080, W - 340, 96, 18) : x.rect(170, 1080, W - 340, 96); x.fill();
   x.font = DE(700, 36); x.fillStyle = "#18213b"; x.textAlign = "left"; x.fillText(`Ergebnis: ${hw.score} von ${hw.total} Punkten (${pct} %)`, 210, 1140);
@@ -4261,11 +4326,11 @@ async function showCertificate(i){
   modal.classList.add("open");
   const canvas = await drawCertificate(i);
   box.innerHTML = `<h3 style="margin:0 0 4px">Dein Zertifikat 🏅</h3>
-    <p class="fa" style="margin:0 0 12px">${P.code ? "معلمت نتیجه و متن تو را دیده است. می‌توانی گواهی را برای خودت ذخیره کنی." : "گواهی را ذخیره کن و برای معلمت بفرست."}</p>`;
+    <p class="fa" style="margin:0 0 12px">${P.code ? UI("معلمت نتیجه و متن تو را دیده است. می‌توانی گواهی را برای خودت ذخیره کنی.") : UI("گواهی را ذخیره کن و برای معلمت بفرست.")}</p>`;
   box.append(canvas);
   const act = document.createElement("div");
   act.className = "actions";
-  act.innerHTML = `<button class="btn primary" id="saveCert">Als Bild speichern (PNG)<span class="fa">ذخیره به‌صورت عکس</span></button><button class="btn" id="closeCert">Schließen<span class="fa">بستن</span></button>`;
+  act.innerHTML = `<button class="btn primary" id="saveCert">Als Bild speichern (PNG)<span class="fa">${UI("ذخیره به‌صورت عکس")}</span></button><button class="btn" id="closeCert">Schließen<span class="fa">${UI("بستن")}</span></button>`;
   box.append(act);
   $("#closeCert").addEventListener("click", closeModal);
   $("#saveCert").addEventListener("click", async () => {
@@ -4295,13 +4360,13 @@ async function renderTable(){
   setNav("table");
   document.documentElement.style.setProperty("--accent", "var(--s2)");
   const app = $("#app");
-  const head = `<section class="page wrap"><h1>Rangliste</h1><p class="fa h">جدول امتیاز</p>`;
+  const head = `<section class="page wrap"><h1>Rangliste</h1><p class="fa h">${UI("جدول امتیاز")}</p>`;
   if (!P.code || !db){
-    app.innerHTML = head + `<div class="card" style="margin-top:20px"><p class="fa">جدول امتیاز فقط با <b>کد</b> کار می‌کند. با کدی که از معلم گرفته‌ای وارد شو.</p><p>Die Tabelle gibt es nur mit Code.</p><div class="actions"><button class="btn primary" id="toStart">Mit Code anmelden<span class="fa">ورود با کد</span></button></div></div></section>`;
+    app.innerHTML = head + `<div class="card" style="margin-top:20px"><p class="fa">${UI("جدول امتیاز فقط با <b>کد</b> کار می‌کند. با کدی که از معلم گرفته‌ای وارد شو.")}</p><p>Die Tabelle gibt es nur mit Code.</p><div class="actions"><button class="btn primary" id="toStart">Mit Code anmelden<span class="fa">${UI("ورود با کد")}</span></button></div></div></section>`;
     $("#toStart").addEventListener("click", () => renderStart());
     return;
   }
-  app.innerHTML = head + `<p class="muted" style="margin-top:20px">Lädt … · در حال بارگذاری …</p></section>`;
+  app.innerHTML = head + `<p class="muted" style="margin-top:20px">${UI("Lädt … · در حال بارگذاری …")}</p></section>`;
   try {
     const [m, pts, prog] = await Promise.all(["members","points","progress"].map(k => withTimeout(R(k).get(), 9000).then(s => s.val() || {})));
     if (VIEW !== "table") return;
@@ -4318,19 +4383,19 @@ async function renderTable(){
       const col = colorOf(r.name), rl = roleLbl(r.role);
       return `<li class="${r.c === P.code ? "me" : ""}" style="--c:${col}"><span class="pl">${place}</span><span class="av">${esc(initial(r.name))}</span>
         <div><b style="font-size:20px">${esc(r.name)}</b>${r.level === "plus" ? ` <span class="badge plus">Profi</span>` : ""}
-          <div class="small muted">🏅 ${r.medals} von ${STATIONS.length} Stationen · ${faNum(r.medals)} گواهی</div><div class="bar"><i style="width:${Math.round(r.pts / max * 100)}%"></i></div></div>
-        <span class="sc">${r.pts}<small>Punkte · امتیاز</small></span></li>`;
+          <div class="small muted">${UI("🏅 {0} von {1} Stationen · {2} گواهی", r.medals, STATIONS.length, faNum(r.medals))}</div><div class="bar"><i style="width:${Math.round(r.pts / max * 100)}%"></i></div></div>
+        <span class="sc">${r.pts}<small>${UI("Punkte · امتیاز")}</small></span></li>`;
     }).join("");
     app.innerHTML = head + `<ol class="rank">${list || `<li>Noch niemand.</li>`}</ol>
       <div class="card" style="margin-top:22px"><h3 style="margin:0 0 6px">So bekommt ihr Punkte</h3>
       <ul class="fa" style="margin:0;padding-right:20px">
-        <li>هر جواب درست در بار اول در «تمرین» و «جمله‌سازی»: ۱ امتیاز – در «چالش»: ۲ امتیاز</li>
-        <li>تکلیف موفق: ۱۰ امتیاز + تعداد جواب‌های درست</li>
-        <li>دوئل و اتاق زنده: امتیاز برای هر جواب درست و جایزه برای برنده</li>
-        <li>تکرار یک تمرین فقط وقتی امتیاز دارد که نتیجه‌ات بهتر شود.</li>
+        <li>${UI("هر جواب درست در بار اول در «تمرین» و «جمله‌سازی»: ۱ امتیاز – در «چالش»: ۲ امتیاز")}</li>
+        <li>${UI("تکلیف موفق: ۱۰ امتیاز + تعداد جواب‌های درست")}</li>
+        <li>${UI("دوئل و اتاق زنده: امتیاز برای هر جواب درست و جایزه برای برنده")}</li>
+        <li>${UI("تکرار یک تمرین فقط وقتی امتیاز دارد که نتیجه‌ات بهتر شود.")}</li>
       </ul></div></section>`;
   } catch(e){
-    app.innerHTML = head + `<p class="err" style="margin-top:20px">Keine Verbindung. · اتصال برقرار نشد.</p></section>`;
+    app.innerHTML = head + `<p class="err" style="margin-top:20px">${UI("Keine Verbindung. · اتصال برقرار نشد.")}</p></section>`;
   }
 }
 
@@ -4341,17 +4406,17 @@ function renderPlay(){
   setNav("play");
   document.documentElement.style.setProperty("--accent", "var(--s5)");
   $("#app").innerHTML = `<section class="page wrap">
-    <h1>Zusammen spielen</h1><p class="fa h">با هم بازی کنیم</p>
+    <h1>Zusammen spielen</h1><p class="fa h">${UI("با هم بازی کنیم")}</p>
     <div class="grid2">
-      <button class="card modecard" id="mDuel" style="--c:var(--s3)"><h2>Duell</h2><span class="fa">دوئل – روی <b>یک دستگاه</b>، نوبتی. هر کس سؤال‌های سطح خودش را می‌گیرد.</span><span class="muted small">2–4 Personen · ein Handy oder Tablet</span></button>
-      <button class="card modecard" id="mLive" style="--c:var(--s9)"><h2>Live-Raum</h2><span class="fa">اتاق زنده – هر کس با <b>گوشی خودش</b>. همه هم‌زمان جواب می‌دهند؛ هرچه سریع‌تر، امتیاز بیشتر.</span><span class="muted small">jeder mit eigenem Handy · Raum-Code</span></button>
+      <button class="card modecard" id="mDuel" style="--c:var(--s3)"><h2>Duell</h2><span class="fa">${UI("دوئل – روی <b>یک دستگاه</b>، نوبتی. هر کس سؤال‌های سطح خودش را می‌گیرد.")}</span><span class="muted small">2–4 Personen · ein Handy oder Tablet</span></button>
+      <button class="card modecard" id="mLive" style="--c:var(--s9)"><h2>Live-Raum</h2><span class="fa">${UI("اتاق زنده – هر کس با <b>گوشی خودش</b>. همه هم‌زمان جواب می‌دهند؛ هرچه سریع‌تر، امتیاز بیشتر.")}</span><span class="muted small">jeder mit eigenem Handy · Raum-Code</span></button>
     </div></section>`;
   $("#mDuel").addEventListener("click", renderDuelSetup);
   $("#mLive").addEventListener("click", renderLiveStart);
 }
 function topicChips(sel){
   return `<div class="chips" id="topics">${STATIONS.map(s => `<button class="chip${sel.includes(s.id) ? " on" : ""}" style="--c:${s.color}" data-t="${s.id}">${esc(s.de)}</button>`).join("")}</div>
-    <p style="margin:2px 0"><button class="linkbtn" id="tAll">Alle · همه</button> <button class="linkbtn" id="tDone">Nur geschaffte · فقط ایستگاه‌های تمام‌شده</button></p>`;
+    <p style="margin:2px 0"><button class="linkbtn" id="tAll">${UI("Alle · همه")}</button> <button class="linkbtn" id="tDone">${UI("Nur geschaffte · فقط ایستگاه‌های تمام‌شده")}</button></p>`;
 }
 function wireTopics(sel){
   const box = $("#topics");
@@ -4364,11 +4429,11 @@ function defaultTopics(){ const d = STATIONS.filter(s => st(s.id).steps[0] || st
 function poolFor(level, ids, onlyChoice){
   const base = [], plus = [];
   STATIONS.filter(s => ids.includes(s.id)).forEach(s => {
-    const tag = it => Object.assign({_s:s.id}, it);
-    s.practice.forEach(it => base.push(tag(it)));
-    s.hw.items.forEach(it => base.push(tag(it)));
-    s.build.forEach(it => base.push(tag(Object.assign({t:"b"}, it))));
-    (s.plus || []).forEach(it => plus.push(tag(it)));
+    const tag = (it, g, k) => Object.assign({_s:s.id, _g:g, _k2:k}, it);
+    s.practice.forEach((it, k) => base.push(tag(it, "practice", k)));
+    s.hw.items.forEach((it, k) => base.push(tag(it, "hw", k)));
+    s.build.forEach((it, k) => base.push(tag(Object.assign({t:"b"}, it), "build", k)));
+    (s.plus || []).forEach((it, k) => plus.push(tag(it, "plus", k)));
   });
   const f = a => onlyChoice ? a.filter(it => it.t === "c") : a;
   return level === "plus" ? shuffle(f(plus)).concat(shuffle(f(base))) : shuffle(f(base));
@@ -4389,24 +4454,24 @@ function renderDuelSetup(){
   const topics = defaultTopics();
   let rounds = 5;
   $("#app").innerHTML = `<section class="page wrap">
-    <button class="back" id="backPlay">‹ Zurück <span class="fa" style="font-size:14px">برگشت</span></button>
-    <h1>Duell</h1><p class="fa h">دوئل روی یک دستگاه</p>
+    <button class="back" id="backPlay">‹ Zurück <span class="fa" style="font-size:14px">${UI("برگشت")}</span></button>
+    <h1>Duell</h1><p class="fa h">${UI("دوئل روی یک دستگاه")}</p>
     <div class="card" style="margin-top:18px">
-      <p class="lbl">Wer spielt mit?<span class="fa">چه کسانی بازی می‌کنند؟ (۲ تا ۴ نفر)</span></p>
+      <p class="lbl">Wer spielt mit?<span class="fa">${UI("چه کسانی بازی می‌کنند؟ (۲ تا ۴ نفر)")}</span></p>
       <div class="pcards" id="cands"></div>
-      <div class="codein"><input id="gName" style="letter-spacing:0;text-transform:none;width:200px" maxlength="20" placeholder="Name · نام">
+      <div class="codein"><input id="gName" style="letter-spacing:0;text-transform:none;width:200px" maxlength="20" placeholder="${UI("Name · نام")}">
         <div class="chips" id="gLvl"><button class="chip on" data-l="basis">Basis</button><button class="chip" data-l="plus">Profi</button></div>
-        <button class="btn" id="gAdd">+ Spieler ohne Code<span class="fa">بازیکن بدون کد</span></button></div>
-      <p class="small-note">Mit Code angemeldete Personen auf diesem Gerät erscheinen automatisch. Ihre Punkte zählen für die Tabelle. · کسانی که روی این دستگاه با کد وارد شده‌اند خودکار نشان داده می‌شوند.</p>
-      <p class="lbl">Themen<span class="fa">موضوع‌ها</span></p>
+        <button class="btn" id="gAdd">+ Spieler ohne Code<span class="fa">${UI("بازیکن بدون کد")}</span></button></div>
+      <p class="small-note">${UI("Mit Code angemeldete Personen auf diesem Gerät erscheinen automatisch. Ihre Punkte zählen für die Tabelle. · کسانی که روی این دستگاه با کد وارد شده‌اند خودکار نشان داده می‌شوند.")}</p>
+      <p class="lbl">Themen<span class="fa">${UI("موضوع‌ها")}</span></p>
       ${topicChips(topics)}
-      <p class="lbl">Fragen pro Person<span class="fa">تعداد سؤال برای هر نفر</span></p>
+      <p class="lbl">Fragen pro Person<span class="fa">${UI("تعداد سؤال برای هر نفر")}</span></p>
       <div class="chips" id="rounds">${[3,5,8].map(n => `<button class="chip${n === rounds ? " on" : ""}" data-r="${n}">${n}</button>`).join("")}</div>
-      <div class="actions"><button class="btn primary" id="duelGo">Duell starten<span class="fa">شروع دوئل</span></button></div>
+      <div class="actions"><button class="btn primary" id="duelGo">Duell starten<span class="fa">${UI("شروع دوئل")}</span></button></div>
     </div></section>`;
   const drawC = () => {
     $("#cands").innerHTML = duelCandidates().map(c => `<button class="pcard${sel.has(c.pid) ? " sel" : ""}" style="--c:${colorOf(c.name)}" data-pid="${esc(c.pid)}"><span class="av">${esc(initial(c.name))}</span><span><b>${esc(c.name)}</b><small>${LEVELS[c.level][0]}${c.code ? " · Code" : " · ohne Code"}</small></span></button>`).join("");
-    $("#cands").querySelectorAll("[data-pid]").forEach(b => b.addEventListener("click", () => { const p = b.dataset.pid; if (sel.has(p)) sel.delete(p); else if (sel.size < 4) sel.add(p); else toast("Maximal 4 Personen · حداکثر ۴ نفر"); drawC(); }));
+    $("#cands").querySelectorAll("[data-pid]").forEach(b => b.addEventListener("click", () => { const p = b.dataset.pid; if (sel.has(p)) sel.delete(p); else if (sel.size < 4) sel.add(p); else toast(UI("Maximal 4 Personen · حداکثر ۴ نفر")); drawC(); }));
   };
   drawC();
   let glvl = "basis";
@@ -4421,8 +4486,8 @@ function renderDuelSetup(){
   $("#rounds").querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => { rounds = +b.dataset.r; $("#rounds").querySelectorAll("[data-r]").forEach(x => x.classList.toggle("on", x === b)); }));
   $("#backPlay").addEventListener("click", renderPlay);
   $("#duelGo").addEventListener("click", () => {
-    if (sel.size < 2){ toast("Mindestens 2 Personen · حداقل ۲ نفر"); return; }
-    if (!topics.length){ toast("Bitte ein Thema wählen · یک موضوع انتخاب کن"); return; }
+    if (sel.size < 2){ toast(UI("Mindestens 2 Personen · حداقل ۲ نفر")); return; }
+    if (!topics.length){ toast(UI("Bitte ein Thema wählen · یک موضوع انتخاب کن")); return; }
     const all = duelCandidates();
     const players = [...sel].map(pid => all.find(c => c.pid === pid)).filter(Boolean).map(c => Object.assign({}, c, {color:colorOf(c.name), score:0, correct:0, wrong:[]}));
     const pools = {};
@@ -4436,9 +4501,9 @@ function duelTurn(){
   const p = DU.players[DU.turn];
   const qn = Math.floor(DU.q / DU.players.length) + 1;
   $("#app").innerHTML = `<section class="page wrap">${duelBar()}
-    <div class="turn" style="--c:${p.color}"><p style="margin:0;opacity:.9">Frage ${qn} von ${DU.rounds}</p><h2>${esc(p.name)} ist dran!</h2><p class="fa">نوبت ${esc(p.name)} است!</p>
-    <button class="btn" id="goQ">Los geht's<span class="fa">شروع</span></button></div>
-    <p style="margin-top:16px"><button class="linkbtn" id="quitDuel">Duell beenden · پایان دوئل</button></p></section>`;
+    <div class="turn" style="--c:${p.color}"><p style="margin:0;opacity:.9">Frage ${qn} von ${DU.rounds}</p><h2>${esc(p.name)} ist dran!</h2><p class="fa">${UI("نوبت {0} است!", esc(p.name))}</p>
+    <button class="btn" id="goQ">Los geht's<span class="fa">${UI("شروع")}</span></button></div>
+    <p style="margin-top:16px"><button class="linkbtn" id="quitDuel">${UI("Duell beenden · پایان دوئل")}</button></p></section>`;
   $("#goQ").addEventListener("click", duelQuestion);
   $("#quitDuel").addEventListener("click", () => { if (confirm("Duell wirklich beenden?")) duelEnd(); });
   window.scrollTo(0, 0);
@@ -4494,11 +4559,11 @@ function duelEnd(){
   document.documentElement.style.setProperty("--accent", "var(--s5)");
   const winners = list.filter(p => p.score === best).map(p => p.name);
   $("#app").innerHTML = `<section class="page wrap"><h1>${winners.length > 1 ? "Unentschieden!" : esc(winners[0]) + " gewinnt!"}</h1>
-    <p class="fa h">${winners.length > 1 ? "مساوی!" : esc(winners[0]) + " برنده شد!"} 🎉</p>
+    <p class="fa h">${winners.length > 1 ? UI("مساوی!") : esc(winners[0]) + UI(" برنده شد!")} 🎉</p>
     ${podiumHtml(list)}
     <div class="card"><ul style="margin:0;padding-left:20px">${list.map(p => `<li><b>${esc(p.name)}</b>: ${p.correct} richtig${p.code ? ` · +${p.correct + (p.score === best && best > 0 ? 3 : 0) + 1} ★` : ""}</li>`).join("")}</ul>
-    <p class="small-note">Punkte bekommen nur Personen mit Code. · فقط کسانی که کد دارند امتیاز می‌گیرند.</p></div>
-    <div class="actions"><button class="btn primary" id="again">Nochmal<span class="fa">دوباره</span></button><button class="btn" id="toPlay">Andere Spiele<span class="fa">بازی‌های دیگر</span></button></div></section>`;
+    <p class="small-note">${UI("Punkte bekommen nur Personen mit Code. · فقط کسانی که کد دارند امتیاز می‌گیرند.")}</p></div>
+    <div class="actions"><button class="btn primary" id="again">Nochmal<span class="fa">${UI("دوباره")}</span></button><button class="btn" id="toPlay">Andere Spiele<span class="fa">${UI("بازی‌های دیگر")}</span></button></div></section>`;
   const keep = DU;
   $("#again").addEventListener("click", () => {
     keep.players.forEach(p => { p.score = 0; p.correct = 0; p.wrong = []; });
@@ -4517,20 +4582,20 @@ function stopLive(){
 function myPid(){ if (P.code) return P.code; if (!L.dev){ L.dev = "g" + Math.random().toString(36).slice(2, 8); saveL(); } return L.dev; }
 function renderLiveStart(){
   setNav("play");
-  if (!db){ $("#app").innerHTML = `<section class="page wrap"><h1>Live-Raum</h1><p class="err">Keine Verbindung zum Server. · اتصال به سرور برقرار نیست.</p></section>`; return; }
+  if (!db){ $("#app").innerHTML = `<section class="page wrap"><h1>Live-Raum</h1><p class="err">${UI("Keine Verbindung zum Server. · اتصال به سرور برقرار نیست.")}</p></section>`; return; }
   const topics = defaultTopics();
   let n = 10, secs = 25;
   $("#app").innerHTML = `<section class="page wrap">
-    <button class="back" id="backPlay">‹ Zurück <span class="fa" style="font-size:14px">برگشت</span></button>
-    <h1>Live-Raum</h1><p class="fa h">اتاق زنده – هر کس با گوشی خودش</p>
+    <button class="back" id="backPlay">‹ Zurück <span class="fa" style="font-size:14px">${UI("برگشت")}</span></button>
+    <h1>Live-Raum</h1><p class="fa h">${UI("اتاق زنده – هر کس با گوشی خودش")}</p>
     <div class="grid2">
-      <div class="card"><h2 style="margin:0 0 4px">Raum beitreten</h2><p class="fa" style="margin:0">کد چهاررقمی اتاق را بنویس.</p>
-        <form class="codein" id="joinForm"><input id="roomIn" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Raum-Code"><button class="btn primary" type="submit">Beitreten<span class="fa">ورود</span></button></form><p class="err" id="joinErr" hidden></p></div>
-      <div class="card"><h2 style="margin:0 0 4px">Neuen Raum öffnen</h2><p class="fa" style="margin:0">تو اتاق را باز می‌کنی و بازی را شروع می‌کنی.</p>
-        <p class="lbl">Themen<span class="fa">موضوع‌ها</span></p>${topicChips(topics)}
-        <p class="lbl">Fragen<span class="fa">تعداد سؤال</span></p><div class="chips" id="nQ">${[5,10,15].map(x => `<button class="chip${x === n ? " on" : ""}" data-n="${x}">${x}</button>`).join("")}</div>
-        <p class="lbl">Zeit pro Frage<span class="fa">زمان هر سؤال</span></p><div class="chips" id="nS">${[15,25,40].map(x => `<button class="chip${x === secs ? " on" : ""}" data-s="${x}">${x} s</button>`).join("")}</div>
-        <div class="actions"><button class="btn primary" id="mkRoom">Raum öffnen<span class="fa">باز کردن اتاق</span></button></div></div>
+      <div class="card"><h2 style="margin:0 0 4px">Raum beitreten</h2><p class="fa" style="margin:0">${UI("کد چهاررقمی اتاق را بنویس.")}</p>
+        <form class="codein" id="joinForm"><input id="roomIn" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Raum-Code"><button class="btn primary" type="submit">Beitreten<span class="fa">${UI("ورود")}</span></button></form><p class="err" id="joinErr" hidden></p></div>
+      <div class="card"><h2 style="margin:0 0 4px">Neuen Raum öffnen</h2><p class="fa" style="margin:0">${UI("تو اتاق را باز می‌کنی و بازی را شروع می‌کنی.")}</p>
+        <p class="lbl">Themen<span class="fa">${UI("موضوع‌ها")}</span></p>${topicChips(topics)}
+        <p class="lbl">Fragen<span class="fa">${UI("تعداد سؤال")}</span></p><div class="chips" id="nQ">${[5,10,15].map(x => `<button class="chip${x === n ? " on" : ""}" data-n="${x}">${x}</button>`).join("")}</div>
+        <p class="lbl">Zeit pro Frage<span class="fa">${UI("زمان هر سؤال")}</span></p><div class="chips" id="nS">${[15,25,40].map(x => `<button class="chip${x === secs ? " on" : ""}" data-s="${x}">${x} s</button>`).join("")}</div>
+        <div class="actions"><button class="btn primary" id="mkRoom">Raum öffnen<span class="fa">${UI("باز کردن اتاق")}</span></button></div></div>
     </div></section>`;
   wireTopics(topics);
   $("#nQ").querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => { n = +b.dataset.n; $("#nQ").querySelectorAll("[data-n]").forEach(x => x.classList.toggle("on", x === b)); }));
@@ -4543,18 +4608,18 @@ function renderLiveStart(){
     try {
       const s = await withTimeout(R(`rooms/${code}`).get(), 9000);
       const v = s.val();
-      if (!v || nowS() - (v.created || 0) > 12 * 3600e3){ err.textContent = "Diesen Raum gibt es nicht. · این اتاق وجود ندارد."; err.hidden = false; return; }
-      if (v.status === "end"){ err.textContent = "Dieses Spiel ist schon vorbei. · این بازی تمام شده است."; err.hidden = false; return; }
+      if (!v || nowS() - (v.created || 0) > 12 * 3600e3){ err.textContent = UI("Diesen Raum gibt es nicht. · این اتاق وجود ندارد."); err.hidden = false; return; }
+      if (v.status === "end"){ err.textContent = UI("Dieses Spiel ist schon vorbei. · این بازی تمام شده است."); err.hidden = false; return; }
       await joinRoom(code);
-    } catch(ex){ err.textContent = "Keine Verbindung. · اتصال برقرار نشد."; err.hidden = false; }
+    } catch(ex){ err.textContent = UI("Keine Verbindung. · اتصال برقرار نشد."); err.hidden = false; }
   });
   $("#mkRoom").addEventListener("click", async () => {
-    if (!topics.length){ toast("Bitte ein Thema wählen · یک موضوع انتخاب کن"); return; }
-    const strip1 = it => clean({q:it.q, o:it.o, a:it.a, fa:it.fa || null, tip:it.tip || null, art:!!it.art, s:it._s});
+    if (!topics.length){ toast(UI("Bitte ein Thema wählen · یک موضوع انتخاب کن")); return; }
+    const strip1 = it => clean({q:it.q, o:it.o, a:it.a, fa:it.fa || null, tip:it.tip || null, art:!!it.art, s:it._s, g:it._g, k:it._k2});
     const qb = poolFor("basis", topics, true).slice(0, n).map(strip1);
     const qp = poolFor("plus", topics, true).slice(0, n).map(strip1);
     const nn = Math.min(qb.length, qp.length);
-    if (nn < 3){ toast("Zu wenige Fragen – mehr Themen wählen · موضوع بیشتری انتخاب کن"); return; }
+    if (nn < 3){ toast(UI("Zu wenige Fragen – mehr Themen wählen · موضوع بیشتری انتخاب کن")); return; }
     let code = null;
     for (let t = 0; t < 6; t++){
       const c = String(1000 + Math.floor(Math.random() * 9000));
@@ -4575,7 +4640,7 @@ async function joinRoom(code){
 }
 function liveRanking(room){ return Object.entries(room.players || {}).map(([pid, p]) => Object.assign({pid, color:colorOf(p.name)}, p)).sort((a, b) => (b.score || 0) - (a.score || 0)); }
 function liveRender(room){
-  if (!room){ stopLive(); renderPlay(); toast("Raum geschlossen · اتاق بسته شد"); return; }
+  if (!room){ stopLive(); renderPlay(); toast(UI("Raum geschlossen · اتاق بسته شد")); return; }
   const isHost = room.host === LV.pid;
   const key = room.status + ":" + room.idx;
   const app = $("#app");
@@ -4583,19 +4648,19 @@ function liveRender(room){
   const players = liveRanking(room);
   if (room.status === "lobby"){
     LV.shown = key;
-    app.innerHTML = `<section class="page wrap"><h1>Live-Raum</h1><p class="fa h">کد اتاق را به بقیه بگو:</p>
+    app.innerHTML = `<section class="page wrap"><h1>Live-Raum</h1><p class="fa h">${UI("کد اتاق را به بقیه بگو:")}</p>
       <div class="card" style="margin-top:16px;text-align:center"><div class="roomcode">${LV.code}</div>
       <p class="muted">${room.n} Fragen · ${room.secs} s</p></div>
-      <p class="lbl">Im Raum (${players.length})<span class="fa">در اتاق</span></p>
+      <p class="lbl">Im Raum (${players.length})<span class="fa">${UI("در اتاق")}</span></p>
       <div class="sbar">${players.map(p => `<span style="--c:${p.color}"><i></i>${esc(p.name)}${p.level === "plus" ? " ★" : ""}</span>`).join("")}</div>
-      ${isHost ? `<div class="actions"><button class="btn primary" id="liveGo" ${players.length < 1 ? "disabled" : ""}>Spiel starten<span class="fa">شروع بازی</span></button></div>` : `<p class="wait">Warte auf den Start … · منتظر شروع بازی …</p>`}
-      <p style="margin-top:20px"><button class="linkbtn" id="leave">Raum verlassen · خروج از اتاق</button></p></section>`;
+      ${isHost ? `<div class="actions"><button class="btn primary" id="liveGo" ${players.length < 1 ? "disabled" : ""}>Spiel starten<span class="fa">${UI("شروع بازی")}</span></button></div>` : `<p class="wait">${UI("Warte auf den Start … · منتظر شروع بازی …")}</p>`}
+      <p style="margin-top:20px"><button class="linkbtn" id="leave">${UI("Raum verlassen · خروج از اتاق")}</button></p></section>`;
     if (isHost) $("#liveGo").addEventListener("click", () => LV.ref.update({status:"q", idx:0, t0:TS()}));
     $("#leave").addEventListener("click", () => { stopLive(); renderPlay(); });
     return;
   }
   const me = (room.players || {})[LV.pid] || {level:P.level};
-  const set = (room.qs || {})[me.level === "plus" ? "p" : "b"] || [];
+  const set = ((room.qs || {})[me.level === "plus" ? "p" : "b"] || []).map(localQ);
   if (room.status === "q"){
     const ans = ((room.ans || {})[room.idx] || {});
     const nAns = Object.keys(ans).length;
@@ -4614,7 +4679,7 @@ function liveRender(room){
       <p class="muted small" style="margin:0">Frage ${room.idx + 1} von ${room.n} · <span id="ansCount">${nAns} / ${players.length}</span> geantwortet</p>
       <div class="timer"><i id="tbar"></i></div>
       <div class="panel"><div class="qitem" id="lq"></div></div>
-      ${isHost ? `<p style="margin-top:14px"><button class="linkbtn" id="forceReveal">Auflösen · نمایش جواب</button></p>` : ""}</section>`;
+      ${isHost ? `<p style="margin-top:14px"><button class="linkbtn" id="forceReveal">${UI("Auflösen · نمایش جواب")}</button></p>` : ""}</section>`;
     if (isHost) $("#forceReveal").addEventListener("click", () => LV.ref.once("value").then(s => liveReveal(s.val())));
     const total = room.secs * 1000;
     const bar = $("#tbar");
@@ -4623,7 +4688,7 @@ function liveRender(room){
     const tickF = () => {
       const left = Math.max(0, (room.t0 || nowS()) + total - nowS());
       if (bar) bar.style.width = (left / total * 100) + "%";
-      if (left <= 0){ clearInterval(LV.tick); if (!done){ done = true; $("#lq").insertAdjacentHTML("beforeend", `<p class="wait">Zeit ist um! · وقت تمام شد!</p>`); $("#lq").querySelectorAll("button").forEach(b => b.disabled = true); } }
+      if (left <= 0){ clearInterval(LV.tick); if (!done){ done = true; $("#lq").insertAdjacentHTML("beforeend", `<p class="wait">${UI("Zeit ist um! · وقت تمام شد!")}</p>`); $("#lq").querySelectorAll("button").forEach(b => b.disabled = true); } }
     };
     LV.tick = setInterval(tickF, 200); tickF();
     const box = document.createElement("div"); $("#lq").append(box);
@@ -4633,9 +4698,9 @@ function liveRender(room){
       const ms = Math.max(0, nowS() - (room.t0 || nowS()));
       const pts = ok ? 500 + Math.round(500 * Math.max(0, 1 - ms / total)) : 0;
       R(`rooms/${LV.code}/ans/${room.idx}/${LV.pid}`).set({ok, ms, pts}).catch(() => {});
-      $("#lq").insertAdjacentHTML("beforeend", `<p class="wait">${ok ? "Richtig! · درست!" : "Leider falsch. · متأسفانه غلط."} Warte auf die anderen … · منتظر بقیه …</p>`);
+      $("#lq").insertAdjacentHTML("beforeend", `<p class="wait">${UI("{0} Warte auf die anderen … · منتظر بقیه …", ok ? UI("Richtig! · درست!") : UI("Leider falsch. · متأسفانه غلط."))}</p>`);
     });
-    if (ans[LV.pid]){ $("#lq").querySelectorAll("button").forEach(b => b.disabled = true); $("#lq").insertAdjacentHTML("beforeend", `<p class="wait">Schon beantwortet · جواب داده‌ای</p>`); }
+    if (ans[LV.pid]){ $("#lq").querySelectorAll("button").forEach(b => b.disabled = true); $("#lq").insertAdjacentHTML("beforeend", `<p class="wait">${UI("Schon beantwortet · جواب داده‌ای")}</p>`); }
     return;
   }
   clearInterval(LV.tick); clearTimeout(LV.timer);
@@ -4646,10 +4711,10 @@ function liveRender(room){
     const my = ((room.ans || {})[room.idx] || {})[LV.pid];
     const last = room.idx + 1 >= room.n;
     app.innerHTML = `<section class="page wrap"><p class="muted small" style="margin:0">Frage ${room.idx + 1} von ${room.n}</p>
-      <div class="fb ${my && my.ok ? "ok" : "bad"}"><strong>${my ? (my.ok ? `Richtig! +${my.pts}` : "Falsch") : "Keine Antwort"}</strong> <span class="fa">${my ? (my.ok ? "درست!" : "غلط") : "جوابی ندادی"}</span>
+      <div class="fb ${my && my.ok ? "ok" : "bad"}"><strong>${my ? (my.ok ? `Richtig! +${my.pts}` : "Falsch") : "Keine Antwort"}</strong> <span class="fa">${my ? (my.ok ? UI("درست!") : UI("غلط")) : UI("جوابی ندادی")}</span>
       <p class="sol" lang="de"><b>${esc(it.q ? solutionOf(it) : "")}</b></p>${it.fa && !it.art ? `<p class="fa">${it.fa}</p>` : ""}${it.tip ? `<p class="fa">💡 ${it.tip}</p>` : ""}</div>
       <ol class="rank">${players.map((p, k) => `<li class="${p.pid === LV.pid ? "me" : ""}" style="--c:${p.color}"><span class="pl">${k + 1}</span><span class="av">${esc(initial(p.name))}</span><div><b>${esc(p.name)}</b></div><span class="sc">${p.score || 0}</span></li>`).join("")}</ol>
-      ${isHost ? `<div class="actions"><button class="btn primary" id="liveNext">${last ? "Ergebnis zeigen" : "Nächste Frage"}<span class="fa">${last ? "نتیجهٔ نهایی" : "سؤال بعدی"}</span></button></div>` : `<p class="wait">Gleich geht's weiter … · الان ادامه می‌دهیم …</p>`}</section>`;
+      ${isHost ? `<div class="actions"><button class="btn primary" id="liveNext">${last ? "Ergebnis zeigen" : "Nächste Frage"}<span class="fa">${last ? UI("نتیجهٔ نهایی") : UI("سؤال بعدی")}</span></button></div>` : `<p class="wait">${UI("Gleich geht's weiter … · الان ادامه می‌دهیم …")}</p>`}</section>`;
     if (isHost) $("#liveNext").addEventListener("click", () => {
       if (last) LV.ref.update({status:"end"});
       else LV.ref.update({status:"q", idx:room.idx + 1, t0:TS()});
@@ -4671,11 +4736,18 @@ function liveRender(room){
       logEv({k:"live", s:room.topics || "", c:correct, n:room.n, win, with:players.filter(p => p.pid !== LV.pid).map(p => p.name)});
     }
     const list = players.map(p => ({name:p.name, score:p.score || 0, color:p.color}));
-    app.innerHTML = `<section class="page wrap"><h1>Ergebnis</h1><p class="fa h">نتیجهٔ نهایی 🎉</p>${podiumHtml(list)}
-      <div class="card"><p style="margin:0">Du hast ${correct} von ${room.n} Fragen richtig beantwortet. · ${faNum(correct)} جواب درست از ${faNum(room.n)}.</p>${P.code ? "" : `<p class="small-note">Ohne Code werden keine Punkte gespeichert.</p>`}</div>
-      <div class="actions"><button class="btn primary" id="toPlay">Zurück<span class="fa">برگشت</span></button></div></section>`;
+    app.innerHTML = `<section class="page wrap"><h1>Ergebnis</h1><p class="fa h">${UI("نتیجهٔ نهایی 🎉")}</p>${podiumHtml(list)}
+      <div class="card"><p style="margin:0">${UI("Du hast {0} von {1} Fragen richtig beantwortet. · {2} جواب درست از {3}.", correct, room.n, faNum(correct), faNum(room.n))}</p>${P.code ? "" : `<p class="small-note">Ohne Code werden keine Punkte gespeichert.</p>`}</div>
+      <div class="actions"><button class="btn primary" id="toPlay">Zurück<span class="fa">${UI("برگشت")}</span></button></div></section>`;
     $("#toPlay").addEventListener("click", () => { stopLive(); renderPlay(); });
   }
+}
+function localQ(it){
+  if (!it || !it.s || !it.g) return it;
+  const s = STATIONS.find(x => x.id === it.s); if (!s) return it;
+  const arr = it.g === "hw" ? s.hw.items : s[it.g]; const loc = arr && arr[it.k];
+  if (!loc || loc.t !== "c" || !Array.isArray(loc.o) || loc.o.length !== (it.o || []).length) return it;
+  return Object.assign({}, it, {q:loc.q, o:loc.o, a:loc.a, fa:loc.fa || null, tip:loc.tip || null});
 }
 function liveReveal(room){
   if (!room || room.status !== "q" || !LV) return;
@@ -4703,10 +4775,10 @@ Object.assign(HEXC, {
   "var(--s22)":"#6a994e","var(--s23)":"#0077b6","var(--s24)":"#9d4edd","var(--s25)":"#e76f51","var(--s26)":"#2b9348"
 });
 const TEILE = [
-  {id:"t1", nr:1, de:"Erste Schritte", fa:"قدم‌های اول", niveau:"A1", c:"var(--t1)", hex:"#e4572e", e:"🌱"},
-  {id:"t2", nr:2, de:"Mein Alltag", fa:"زندگی روزمره", niveau:"A1", c:"var(--t2)", hex:"#0e9f8f", e:"🏠"},
-  {id:"t3", nr:3, de:"Über gestern sprechen", fa:"حرف زدن دربارهٔ گذشته", niveau:"A1–A2", c:"var(--t3)", hex:"#7b4bc9", e:"⏳"},
-  {id:"t4", nr:4, de:"Mehr sagen", fa:"جمله‌های بلندتر", niveau:"A2", c:"var(--t4)", hex:"#2563c9", e:"🚀"}
+  {id:"t1", nr:1, de:"Erste Schritte", fa:UI("قدم‌های اول"), niveau:"A1", c:"var(--t1)", hex:"#e4572e", e:"🌱"},
+  {id:"t2", nr:2, de:"Mein Alltag", fa:UI("زندگی روزمره"), niveau:"A1", c:"var(--t2)", hex:"#0e9f8f", e:"🏠"},
+  {id:"t3", nr:3, de:"Über gestern sprechen", fa:UI("حرف زدن دربارهٔ گذشته"), niveau:"A1–A2", c:"var(--t3)", hex:"#7b4bc9", e:"⏳"},
+  {id:"t4", nr:4, de:"Mehr sagen", fa:UI("جمله‌های بلندتر"), niveau:"A2", c:"var(--t4)", hex:"#2563c9", e:"🚀"}
 ];
 const stationTeil = s => TEILE.find(t => t.id === s.teil) || TEILE[0];
 const certOf = s => !!(st(s.id).hw && st(s.id).hw.passed);
@@ -4722,13 +4794,13 @@ document.querySelectorAll("[data-nav]").forEach(b => { const ic = ICONS[b.datase
 
 /* ---------- Kurz-Regeln (Spickzettel) ---------- */
 const KURZ = {
-  aussprache:{fa:"آلمانی تقریباً همان‌طور که نوشته می‌شود خوانده می‌شود. مهم: ‎ei‎ = «آی»، ‎ie‎ = «ای»، ‎eu/äu‎ = «اُی»، ‎sch‎ = «ش»، ‎st/sp‎ اول کلمه = «شت/شپ»، ‎z‎ = «تس»، ‎v‎ = «ف»، ‎w‎ = «و».", bsp:"Zeit · Liebe · heute · Schule · Straße · Vater · Wasser"},
-  praesens:{fa:"فعل بر اساس فاعل پایانه می‌گیرد: ‎ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en‎. چند فعل تغییر صدا دارند: ‎fahren → du fährst, essen → er isst‎.", bsp:"ich wohne · du wohnst · er wohnt · wir wohnen"},
-  personal:{fa:"ضمیر فاعلی همیشه لازم است: ‎ich, du, er, sie, es, wir, ihr, sie, Sie‎. برای چیزها هم بر اساس حرف تعریف: ‎der → er، die → sie، das → es‎. با غریبه‌ها و در اداره ‎Sie‎ می‌گوییم.", bsp:"Wo ist der Schlüssel? – Er ist hier."},
-  akkpron:{fa:"ضمیر مفعولی (به چه کسی؟ را): ‎mich, dich, ihn, sie, es, uns, euch, sie, Sie‎. فقط ‎ich, du, er, wir, ihr‎ تغییر می‌کنند.", bsp:"Ich liebe dich. · Der Pullover? Ich kaufe ihn."},
-  possessiv:{fa:"ضمیر ملکی: ‎mein, dein, sein (مرد/das), ihr (زن/جمع), unser, euer, Ihr‎. مثل ‎ein‎ صرف می‌شود: ‎meine Mutter, meinen Bruder (Akkusativ)‎.", bsp:"Das ist mein Vater. · Ich besuche meinen Bruder."},
-  einkaufen:{fa:"برای خرید و سفارش: ‎Ich möchte … / Ich hätte gern … + Akkusativ: einen Kaffee, eine Cola, ein Wasser‎. قیمت: ‎Was kostet …? / Was kosten …?‎", bsp:"Ich hätte gern einen Tee, bitte. · Was kostet das?"},
-  praeteritum:{fa:"برای ‎sein‎ و ‎haben‎ در گذشته بیشتر ‎war‎ و ‎hatte‎ می‌گوییم: ‎ich war, du warst, er war, wir waren, ihr wart‎ · ‎ich hatte, du hattest, er hatte‎.", bsp:"Gestern war ich müde. · Wir hatten Besuch."}
+  aussprache:{fa:UI("آلمانی تقریباً همان‌طور که نوشته می‌شود خوانده می‌شود. مهم: ‎ei‎ = «آی»، ‎ie‎ = «ای»، ‎eu/äu‎ = «اُی»، ‎sch‎ = «ش»، ‎st/sp‎ اول کلمه = «شت/شپ»، ‎z‎ = «تس»، ‎v‎ = «ف»، ‎w‎ = «و»."), bsp:"Zeit · Liebe · heute · Schule · Straße · Vater · Wasser"},
+  praesens:{fa:UI("فعل بر اساس فاعل پایانه می‌گیرد: ‎ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en‎. چند فعل تغییر صدا دارند: ‎fahren → du fährst, essen → er isst‎."), bsp:"ich wohne · du wohnst · er wohnt · wir wohnen"},
+  personal:{fa:UI("ضمیر فاعلی همیشه لازم است: ‎ich, du, er, sie, es, wir, ihr, sie, Sie‎. برای چیزها هم بر اساس حرف تعریف: ‎der → er، die → sie، das → es‎. با غریبه‌ها و در اداره ‎Sie‎ می‌گوییم."), bsp:"Wo ist der Schlüssel? – Er ist hier."},
+  akkpron:{fa:UI("ضمیر مفعولی (به چه کسی؟ را): ‎mich, dich, ihn, sie, es, uns, euch, sie, Sie‎. فقط ‎ich, du, er, wir, ihr‎ تغییر می‌کنند."), bsp:"Ich liebe dich. · Der Pullover? Ich kaufe ihn."},
+  possessiv:{fa:UI("ضمیر ملکی: ‎mein, dein, sein (مرد/das), ihr (زن/جمع), unser, euer, Ihr‎. مثل ‎ein‎ صرف می‌شود: ‎meine Mutter, meinen Bruder (Akkusativ)‎."), bsp:"Das ist mein Vater. · Ich besuche meinen Bruder."},
+  einkaufen:{fa:UI("برای خرید و سفارش: ‎Ich möchte … / Ich hätte gern … + Akkusativ: einen Kaffee, eine Cola, ein Wasser‎. قیمت: ‎Was kostet …? / Was kosten …?‎"), bsp:"Ich hätte gern einen Tee, bitte. · Was kostet das?"},
+  praeteritum:{fa:UI("برای ‎sein‎ و ‎haben‎ در گذشته بیشتر ‎war‎ و ‎hatte‎ می‌گوییم: ‎ich war, du warst, er war, wir waren, ihr wart‎ · ‎ich hatte, du hattest, er hatte‎."), bsp:"Gestern war ich müde. · Wir hatten Besuch."}
 };
 const KURZ_MAP = {artikel:"artikel", satzbau:"satzbau", akkusativ:"akkusativ", modal:"modal", trennbar:"trennbar", imperativ:"imperativ", termine:"termine", praep:"praep", perfekt:"perfekt", modalpraet:"modalpraet", dativ:"dativ", dativverb:"dativverb", datakk:"datakk", wechselpraep:"wechselpraep", positionsverben:"positionsverben", welch:"welch", hoeflich:"hoeflich", weil:"weil", dass:"dass"};
 function kurzOf(s){
@@ -4762,37 +4834,37 @@ function renderHome(){
     const begun = st(s.id).steps.some(Boolean);
     next = `<button class="bigcont" style="--c:${s.color}" data-open="${nextIdx}">
       <span class="bc-num">${nextIdx + 1}</span>
-      <span class="bc-txt"><small>${begun ? "Weitermachen · ادامه بده" : "Als Nächstes · ایستگاه بعدی"} · Teil ${t.nr}</small><b>${esc(s.de)}</b><span class="fa">${s.fa}</span></span>
+      <span class="bc-txt"><small>${begun ? UI("Weitermachen · ادامه بده") : UI("Als Nächstes · ایستگاه بعدی")} · Teil ${t.nr}</small><b>${esc(s.de)}</b><span class="fa">${s.fa}</span></span>
       <span class="bc-go">${begun ? "Weiter" : "Start"} ›</span></button>`;
-  } else next = `<div class="bigcont" style="--c:var(--t3)"><span class="bc-txt"><b>Alle Stationen geschafft! 🎉</b><span class="fa">آفرین! همهٔ ایستگاه‌ها را تمام کردی.</span></span></div>`;
+  } else next = `<div class="bigcont" style="--c:var(--t3)"><span class="bc-txt"><b>Alle Stationen geschafft! 🎉</b><span class="fa">${UI("آفرین! همهٔ ایستگاه‌ها را تمام کردی.")}</span></span></div>`;
   const vNext = WORTSCHATZ.find(v => vocKnown(v) < v.words.length) || WORTSCHATZ[0];
   $("#app").innerHTML = `
   <section class="hero wrap">
     <div class="welcome">
       <div class="wtxt"><h1>Hallo${nm ? ", " + esc(nm) : ""}!</h1>
         <p class="wsub">Deutsch A1–A2 – Schritt für Schritt</p>
-        <p class="fa">سلام! آلمانی با آرش – قدم به قدم</p></div>
+        <p class="fa">${UI("سلام! آلمانی با آرش – قدم به قدم")}</p></div>
       <div class="wstats">
-        <span><b>★ ${P.points || 0}</b>Punkte · امتیاز</span>
-        <span><b>${certs}/${STATIONS.length}</b>Zertifikate · گواهی</span>
-        <span><b>${vt.known}</b>Wörter sicher · واژه</span>
+        <span><b>${UI("★ {0}</b>Punkte · امتیاز", P.points || 0)}</span>
+        <span><b>${UI("{0}/{1}</b>Zertifikate · گواهی", certs, STATIONS.length)}</span>
+        <span><b>${UI("{0}</b>Wörter sicher · واژه", vt.known)}</span>
         <span><b>${lv[0]}</b>Stufe · ${lv[1]}</span>
       </div>
     </div>
-    ${P.code ? "" : `<p class="small-note">Du übst ohne Code: Punkte und Fortschritt bleiben nur auf diesem Gerät. · بدون کد: فقط روی این دستگاه ذخیره می‌شود.</p>`}
+    ${P.code ? "" : `<p class="small-note">${UI("Du übst ohne Code: Punkte und Fortschritt bleiben nur auf diesem Gerät. · بدون کد: فقط روی این دستگاه ذخیره می‌شود.")}</p>`}
     ${next}
     <div class="tiles">
-      <button class="tile-big" style="--c:var(--t1)" data-go-nav="path"><span class="tb-e">🧭</span><b>Lernpfad</b><span class="fa">مسیر یادگیری – ${faNum(STATIONS.length)} ایستگاه در ${faNum(TEILE.length)} بخش</span>
+      <button class="tile-big" style="--c:var(--t1)" data-go-nav="path"><span class="tb-e">🧭</span><b>Lernpfad</b><span class="fa">${UI("مسیر یادگیری – {0} ایستگاه در {1} بخش", faNum(STATIONS.length), faNum(TEILE.length))}</span>
         <span class="bar"><i style="width:${Math.round(certs / STATIONS.length * 100)}%"></i></span><small>${certs} von ${STATIONS.length} Stationen</small></button>
-      <button class="tile-big" style="--c:var(--t2)" data-go-nav="vocab"><span class="tb-e">📚</span><b>Wortschatz</b><span class="fa">واژه‌ها – ${faNum(WORTSCHATZ.length)} موضوع با بازی</span>
+      <button class="tile-big" style="--c:var(--t2)" data-go-nav="vocab"><span class="tb-e">📚</span><b>Wortschatz</b><span class="fa">${UI("واژه‌ها – {0} موضوع با بازی", faNum(WORTSCHATZ.length))}</span>
         <span class="bar"><i style="width:${Math.round(vt.known / Math.max(1, vt.total) * 100)}%"></i></span><small>${vt.known} von ${vt.total} Wörtern sicher</small></button>
-      <button class="tile-big" style="--c:var(--t3)" data-go-nav="gram"><span class="tb-e">📐</span><b>Grammatik</b><span class="fa">همهٔ قاعده‌ها کوتاه و یک‌جا</span><small>Spickzettel · ${STATIONS.length} Themen</small></button>
-      <button class="tile-big" style="--c:var(--t4)" data-go-nav="play"><span class="tb-e">🎲</span><b>Zusammen spielen</b><span class="fa">دوئل روی یک دستگاه یا اتاق زنده با گوشی</span><small>Duell · Live-Raum</small></button>
+      <button class="tile-big" style="--c:var(--t3)" data-go-nav="gram"><span class="tb-e">📐</span><b>Grammatik</b><span class="fa">${UI("همهٔ قاعده‌ها کوتاه و یک‌جا")}</span><small>Spickzettel · ${STATIONS.length} Themen</small></button>
+      <button class="tile-big" style="--c:var(--t4)" data-go-nav="play"><span class="tb-e">🎲</span><b>Zusammen spielen</b><span class="fa">${UI("دوئل روی یک دستگاه یا اتاق زنده با گوشی")}</span><small>Duell · Live-Raum</small></button>
     </div>
-    <h2 class="sh">Deine Teile <span class="fa">بخش‌های مسیر</span></h2>
+    <h2 class="sh">Deine Teile <span class="fa">${UI("بخش‌های مسیر")}</span></h2>
     <div class="teilbars">${TEILE.map(t => { const ss = STATIONS.filter(s => s.teil === t.id), c = ss.filter(certOf).length; return `<button class="teilbar" style="--c:${t.c}" data-teil="${t.id}"><span class="tbn">${t.e}</span><span class="tbt"><b>Teil ${t.nr} · ${esc(t.de)}</b><span class="fa">${t.fa}</span><span class="bar"><i style="width:${Math.round(c / Math.max(1, ss.length) * 100)}%"></i></span></span><span class="tbc">${c}/${ss.length}</span></button>`; }).join("")}</div>
-    <button class="vocnext" style="--c:var(--t2)" data-vset="${vNext.id}"><span>${vNext.e}</span><span><small>Wörter üben · تمرین واژه</small><b>${esc(vNext.de)}</b> <span class="fa">${vNext.fa}</span></span><span class="tbc">${vocKnown(vNext)}/${vNext.words.length}</span></button>
-    <div class="foot"><span>Lern Deutsch mit Arash · Arash Guitoo</span><span><button class="linkbtn" id="switchBtn">Person wechseln · تغییر نفر</button></span></div>
+    <button class="vocnext" style="--c:var(--t2)" data-vset="${vNext.id}"><span>${vNext.e}</span><span><small>${UI("Wörter üben · تمرین واژه")}</small><b>${esc(vNext.de)}</b> <span class="fa">${vNext.fa}</span></span><span class="tbc">${vocKnown(vNext)}/${vNext.words.length}</span></button>
+    <div class="foot"><span>Lern Deutsch mit Arash · Arash Guitoo</span><span><button class="linkbtn" id="switchBtn">${UI("Person wechseln · تغییر نفر")}</button></span></div>
   </section>`;
   wireCommon($("#app"));
   window.scrollTo(0, 0);
@@ -4825,8 +4897,8 @@ function renderPath(scrollTo){
       </button></li>`;
   };
   $("#app").innerHTML = `<section class="page wrap">
-    <h1>Lernpfad</h1><p class="fa h">مسیر یادگیری – ایستگاه به ایستگاه</p>
-    <p class="fa lead" style="text-align:right">در هر ایستگاه اول یک توضیح کوتاه به فارسی می‌خوانی، بعد واژه‌ها را تمرین می‌کنی، جمله می‌سازی و در آخر <b>تکلیف</b> را انجام می‌دهی. ${P.level === "plus" ? "چون در سطح <b>پیشرفته</b> هستی، بخش «چالش» هم برای تو جزو مسیر است." : "بخش «چالش» اختیاری است و امتیاز دوبرابر دارد."}</p>
+    <h1>Lernpfad</h1><p class="fa h">${UI("مسیر یادگیری – ایستگاه به ایستگاه")}</p>
+    <p class="fa lead" style="text-align:right">${UI("در هر ایستگاه اول یک توضیح کوتاه به فارسی می‌خوانی، بعد واژه‌ها را تمرین می‌کنی، جمله می‌سازی و در آخر <b>تکلیف</b> را انجام می‌دهی. {0}", P.level === "plus" ? UI("چون در سطح <b>پیشرفته</b> هستی، بخش «چالش» هم برای تو جزو مسیر است.") : UI("بخش «چالش» اختیاری است و امتیاز دوبرابر دارد."))}</p>
     <nav class="teiljump">${TEILE.map(t => `<a href="#${t.id}" style="--c:${t.c}">${t.e} Teil ${t.nr}</a>`).join("")}</nav>
     ${TEILE.map(t => { const ss = STATIONS.map((s, i) => [s, i]).filter(([s]) => s.teil === t.id); const c = ss.filter(([s]) => certOf(s)).length;
       return `<section class="teil" id="${t.id}" style="--c:${t.c}">
@@ -4848,19 +4920,19 @@ function renderGram(){
   const item = (s, i) => { const k = kurzOf(s); return `<article class="gcard" style="--c:${s.color}" data-q="${esc((s.de + " " + s.sub + " " + s.fa + " " + (k ? k.bsp : "")).toLowerCase())}">
       <header><span class="snum">${i + 1}</span><div><b>${esc(s.de)}</b><span class="muted small"> · ${s.sub}</span><div class="fa">${s.fa}</div></div></header>
       ${k ? `<p class="fa">${k.fa}</p><p class="gbsp" lang="de">${esc(k.bsp)}</p>` : ""}
-      <div class="gact"><button class="btn sm" data-full="${i}">Ganze Erklärung<span class="fa">توضیح کامل</span></button><button class="btn sm primary" data-open="${i}">Zur Station<span class="fa">رفتن به ایستگاه</span></button></div></article>`; };
+      <div class="gact"><button class="btn sm" data-full="${i}">Ganze Erklärung<span class="fa">${UI("توضیح کامل")}</span></button><button class="btn sm primary" data-open="${i}">Zur Station<span class="fa">${UI("رفتن به ایستگاه")}</span></button></div></article>`; };
   $("#app").innerHTML = `<section class="page wrap">
-    <h1>Grammatik</h1><p class="fa h">همهٔ قاعده‌ها، کوتاه و یک‌جا</p>
-    <div class="gsearch"><input id="gq" type="search" placeholder="Suchen … · جستجو (z. B. Dativ, weil, ساعت)" aria-label="Grammatik suchen"></div>
+    <h1>Grammatik</h1><p class="fa h">${UI("همهٔ قاعده‌ها، کوتاه و یک‌جا")}</p>
+    <div class="gsearch"><input id="gq" type="search" placeholder="${UI("Suchen … · جستجو (z. B. Dativ, weil, ساعت)")}" aria-label="Grammatik suchen"></div>
     ${TEILE.map(t => `<section class="teil gteil" style="--c:${t.c}"><header class="teilhead slim"><span class="th-e">${t.e}</span><div><small>Teil ${t.nr} · ${t.niveau}</small><h2>${esc(t.de)}</h2></div></header>
       <div class="ggrid">${STATIONS.map((s, i) => [s, i]).filter(([s]) => s.teil === t.id).map(([s, i]) => item(s, i)).join("")}</div></section>`).join("")}
-    <p class="muted" id="gnone" hidden>Nichts gefunden. · چیزی پیدا نشد.</p>
+    <p class="muted" id="gnone" hidden>${UI("Nichts gefunden. · چیزی پیدا نشد.")}</p>
   </section>`;
   wireCommon($("#app"));
   $("#app").querySelectorAll("[data-full]").forEach(b => b.addEventListener("click", () => {
     const s = STATIONS[+b.dataset.full];
     AUDIO = s.audio !== false;
-    openDialog(`<div style="--accent:${s.color}"><h3 style="margin:0 0 10px;color:${s.color}">${esc(s.de)} · <span class="fa" style="font-size:18px">${s.fa}</span></h3>${s.explain}<div class="actions"><button class="btn primary" id="dOpen">Zur Station<span class="fa">رفتن به ایستگاه</span></button><button class="btn" id="dClose">Schließen<span class="fa">بستن</span></button></div></div>`);
+    openDialog(`<div style="--accent:${s.color}"><h3 style="margin:0 0 10px;color:${s.color}">${esc(s.de)} · <span class="fa" style="font-size:18px">${s.fa}</span></h3>${s.explain}<div class="actions"><button class="btn primary" id="dOpen">Zur Station<span class="fa">${UI("رفتن به ایستگاه")}</span></button><button class="btn" id="dClose">Schließen<span class="fa">${UI("بستن")}</span></button></div></div>`);
     $("#mbox").classList.add("wide");
     $("#dClose").addEventListener("click", closeModal);
     $("#dOpen").addEventListener("click", () => { closeModal(); openStation(+b.dataset.full, 0); });
@@ -4901,10 +4973,10 @@ function renderVocab(){
       <span class="ve">${v.e}</span><b>${esc(v.de)}</b><span class="fa">${v.fa}</span>
       <span class="bar"><i style="width:${Math.round(k / n * 100)}%"></i></span><small>${k === n ? "✓ alle sicher" : `${k} von ${n} sicher`}</small></button>`; };
   $("#app").innerHTML = `<section class="page wrap">
-    <h1>Wortschatz</h1><p class="fa h">واژه‌ها را با بازی یاد بگیر</p>
+    <h1>Wortschatz</h1><p class="fa h">${UI("واژه‌ها را با بازی یاد بگیر")}</p>
     <div class="vsum"><span><b>${vt.known}</b> von ${vt.total} Wörtern sicher</span><span class="bar"><i style="width:${Math.round(vt.known / Math.max(1, vt.total) * 100)}%"></i></span></div>
-    <p class="fa lead" style="text-align:right">یک موضوع انتخاب کن. هر واژه وقتی <b>دو بار درست</b> جواب بدهی «مطمئن» می‌شود و یک امتیاز دارد. بازی‌ها: کارت، جفت‌ها، کوئیز، حرف تعریف و نوشتن.</p>
-    ${["A1","A2"].map(n => lv(n).length ? `<h2 class="sh">${n === "A1" ? "Grundwortschatz A1" : "Aufbauwortschatz A2"} <span class="fa">${n === "A1" ? "واژه‌های پایه" : "واژه‌های سطح بالاتر"}</span></h2><div class="vgrid">${lv(n).map(card).join("")}</div>` : "").join("")}
+    <p class="fa lead" style="text-align:right">${UI("یک موضوع انتخاب کن. هر واژه وقتی <b>دو بار درست</b> جواب بدهی «مطمئن» می‌شود و یک امتیاز دارد. بازی‌ها: کارت، جفت‌ها، کوئیز، حرف تعریف و نوشتن.")}</p>
+    ${["A1","A2"].map(n => lv(n).length ? `<h2 class="sh">${n === "A1" ? "Grundwortschatz A1" : "Aufbauwortschatz A2"} <span class="fa">${n === "A1" ? UI("واژه‌های پایه") : UI("واژه‌های سطح بالاتر")}</span></h2><div class="vgrid">${lv(n).map(card).join("")}</div>` : "").join("")}
   </section>`;
   wireCommon($("#app"));
   window.scrollTo(0, 0);
@@ -4919,18 +4991,18 @@ function renderVocabSet(id){
   document.documentElement.style.setProperty("--accent", col);
   const nouns = v.words.filter(isNoun);
   const modes = [
-    ["karten","🃏","Karten","کارت‌ها"], ["paare","🧩","Paare","جفت‌ها"], ["quiz","❓","Was heißt das?","معنی چیست؟"],
-    ["quizr","🔁","Wie heißt das auf Deutsch?","به آلمانی چه می‌شود؟"]
+    ["karten","🃏","Karten",UI("کارت‌ها")], ["paare","🧩","Paare",UI("جفت‌ها")], ["quiz","❓","Was heißt das?",UI("معنی چیست؟")],
+    ["quizr","🔁","Wie heißt das auf Deutsch?",UI("به آلمانی چه می‌شود؟")]
   ];
-  if (nouns.length >= 4) modes.push(["artikel","🎨","der, die, das?","حرف تعریف"]);
-  modes.push(["schreiben","✍️","Schreiben (Profi)","نوشتن"]);
+  if (nouns.length >= 4) modes.push(["artikel","🎨","der, die, das?",UI("حرف تعریف")]);
+  modes.push(["schreiben","✍️","Schreiben (Profi)",UI("نوشتن")]);
   const best = (P.vbest || {})[v.id] || {};
   $("#app").innerHTML = `<section class="station wrap">
-    <button class="back" id="backBtn">‹ Wortschatz <span class="fa" style="font-size:14px">واژه‌ها</span></button>
+    <button class="back" id="backBtn">‹ Wortschatz <span class="fa" style="font-size:14px">${UI("واژه‌ها")}</span></button>
     <div class="sthead" style="background:${col}"><div class="big">${v.e}</div><div><h2>${esc(v.de)}</h2><p>${v.niveau} · ${vocKnown(v)} von ${v.words.length} Wörtern sicher</p><p class="fa">${v.fa}</p></div></div>
     <div class="modes">${modes.map(m => `<button class="mode" data-mode="${m[0]}"><span class="me">${m[1]}</span><b>${m[2]}</b><span class="fa">${m[3]}</span>${best[m[0]] ? `<small>Bestes: ${best[m[0]]}</small>` : ""}</button>`).join("")}</div>
     <div class="panel" id="vpanel">
-      <h3>Alle Wörter <span class="fa" style="font-size:16px">همهٔ واژه‌ها</span></h3>
+      <h3>Alle Wörter <span class="fa" style="font-size:16px">${UI("همهٔ واژه‌ها")}</span></h3>
       <ul class="wlist">${v.words.map(w => { const l = vocLevel(v, w); return `<li><button class="say" data-say="${esc(w.de)}" aria-label="Vorlesen">${ICON}</button><span class="wde" lang="de">${artColor(w.de)}${w.pl ? `<small> · ${esc(w.pl)}</small>` : ""}</span><span class="fa">${w.fa}</span><span class="lvl l${l}" title="${l >= 2 ? "sicher" : "noch üben"}">${"●".repeat(l)}${"○".repeat(3 - l)}</span></li>`; }).join("")}</ul>
     </div></section>`;
   $("#backBtn").addEventListener("click", renderVocab);
@@ -4957,8 +5029,8 @@ function vocGame(v, mode){
     const prevBest = P.vbest[v.id][mode]; const better = !prevBest || c > +String(prevBest).split("/")[0];
     if (better){ P.vbest[v.id][mode] = score; saveL(); }
     logEv({k:"vocab", s:v.id, m:mode, c, n, sec:Math.round((Date.now() - t0) / 1000), w:wrong.slice(0, 12)});
-    panel.innerHTML = `<div class="fb ok"><strong>Fertig! ${c} von ${n} richtig</strong> <span class="fa">تمام شد! ${faNum(c)} از ${faNum(n)} درست.</span>${extraHtml || ""}</div>
-      <div class="actions"><button class="btn primary" id="vAgain">Nochmal<span class="fa">دوباره</span></button><button class="btn" id="vBack">Zur Wortliste<span class="fa">فهرست واژه‌ها</span></button></div>`;
+    panel.innerHTML = `<div class="fb ok"><strong>Fertig! ${c} von ${n} richtig</strong> <span class="fa">${UI("تمام شد! {0} از {1} درست.", faNum(c), faNum(n))}</span>${extraHtml || ""}</div>
+      <div class="actions"><button class="btn primary" id="vAgain">Nochmal<span class="fa">${UI("دوباره")}</span></button><button class="btn" id="vBack">Zur Wortliste<span class="fa">${UI("فهرست واژه‌ها")}</span></button></div>`;
     $("#vAgain").addEventListener("click", () => vocGame(v, mode));
     $("#vBack").addEventListener("click", () => renderVocabSet(v.id));
     renderWho();
@@ -4973,9 +5045,9 @@ function vocGame(v, mode){
     const show = () => {
       if (!queue.length) return after(c, n, wrong);
       const w = queue[0];
-      panel.innerHTML = `<p class="qcount">${n - queue.length + 1} / ${n} · Tippe auf die Karte · روی کارت بزن</p>
+      panel.innerHTML = `<p class="qcount">${UI("{0} / {1} · Tippe auf die Karte · روی کارت بزن", n - queue.length + 1, n)}</p>
         <button class="flip" id="flip"><span class="front" lang="de">${artColor(w.de)}</span><span class="back"><span class="fa">${w.fa}</span>${w.pl ? `<small lang="de">Plural: ${esc(w.pl)}</small>` : ""}</span></button>
-        <div class="actions" id="fbtn" hidden><button class="btn primary" id="yes">Wusste ich ✓<span class="fa">بلد بودم</span></button><button class="btn" id="no">Noch nicht<span class="fa">هنوز نه</span></button></div>`;
+        <div class="actions" id="fbtn" hidden><button class="btn primary" id="yes">Wusste ich ✓<span class="fa">${UI("بلد بودم")}</span></button><button class="btn" id="no">Noch nicht<span class="fa">${UI("هنوز نه")}</span></button></div>`;
       speak(w.de);
       $("#flip").addEventListener("click", () => { $("#flip").classList.add("open"); $("#fbtn").hidden = false; });
       $("#yes").addEventListener("click", () => { if (firstTry.has(w)) c++; bump(w, true); queue.shift(); show(); });
@@ -4986,7 +5058,7 @@ function vocGame(v, mode){
   if (mode === "paare"){
     const ws = pickWords(v, 8);
     panel.innerHTML = `<div id="mhost"></div><div id="mdone"></div>`;
-    renderMatch($("#mhost"), [{title:"Paare finden", fa:"هر واژهٔ آلمانی را به معنی فارسی‌اش وصل کن.", pairs:ws.map(w => [w.de, w.fa])}], errs => {
+    renderMatch($("#mhost"), [{title:"Paare finden", fa:UI("هر واژهٔ آلمانی را به معنی فارسی‌اش وصل کن."), pairs:ws.map(w => [w.de, w.fa])}], errs => {
       const e = errs[0] || 0;
       ws.forEach(w => bump(w, e <= 2));
       after(Math.max(0, ws.length - e), ws.length, []);
@@ -4997,7 +5069,7 @@ function vocGame(v, mode){
   if (mode === "quiz") items = pickWords(v, 10).map(w => ({t:"c", q:w.de, o:[w.fa].concat(distract(v, w, "fa", 2)), a:0, say:w.de, _w:w}));
   if (mode === "quizr") items = pickWords(v, 10).map(w => ({t:"c", q:w.fa, o:[w.de].concat(distract(v, w, "de", 2)), a:0, say:w.de, _w:w}));
   if (mode === "artikel") items = shuffle(v.words.filter(isNoun)).slice(0, 10).map(w => { const a = w.de.split(" ")[0]; return {t:"c", art:true, q:"___ " + bare(w.de), o:["der","die","das"], a:["der","die","das"].indexOf(a), fa:w.fa, say:w.de, _w:w}; });
-  if (mode === "schreiben") items = pickWords(v, 8).map(w => ({t:"w", q:`«${w.fa}» = ___`, a:[w.de, bare(w.de)], say:w.de, tip: isNoun(w) ? "حرف تعریف را هم می‌توانی بنویسی." : "", _w:w}));
+  if (mode === "schreiben") items = pickWords(v, 8).map(w => ({t:"w", q:`«${w.fa}» = ___`, a:[w.de, bare(w.de)], say:w.de, tip: isNoun(w) ? UI("حرف تعریف را هم می‌توانی بنویسی.") : "", _w:w}));
   items = items.filter(it => it.t !== "c" || it.o.length >= 2);
   panel.innerHTML = `<div id="qhost"></div>`;
   runQuiz($("#qhost"), items, "practice", res => {
@@ -5014,8 +5086,10 @@ const NAVS = {home:renderHome, path:renderPath, vocab:renderVocab, gram:renderGr
 /* ---------- Start ---------- */
 document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say); });
 try { if ("speechSynthesis" in window) speechSynthesis.getVoices(); } catch(e){}
+document.querySelectorAll(".top .fa, .brand small").forEach(el => { el.textContent = UI(el.textContent.trim()); });
+document.documentElement.setAttribute("dir", "ltr");
 renderWho();
-if (P){ watchProfile(); renderHome(); } else renderStart();
+if (P){ watchProfile(); enterProfile(); } else renderStart();
 
 </script>
 </body>

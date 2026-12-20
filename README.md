@@ -30,6 +30,12 @@ Stufe **Basis**: Profi-Runde freiwillig. Stufe **Profi**: Profi-Runde Pflicht, s
 
 **Grammatik** – Spickzettel aller Themen mit Suche, Kurzregel auf Persisch, Beispiel und ganzer Erklärung.
 
+## 🌍 Sprachen
+
+Erklärungen, Übersetzungen, Tipps, Wortschatz und Oberfläche gibt es auf **Persisch, Arabisch, Italienisch und Russisch**.
+Die Sprache legst du in der Konsole pro Person fest (beim Anlegen oder später in der Liste). Gäste wählen sie auf der Startseite.
+Persisch steckt direkt in `index.html`, die anderen Sprachen in `lang/ar.js`, `lang/it.js`, `lang/ru.js` (werden nur bei Bedarf geladen).
+
 ## 🔑 Codes & Daten
 
 - Personen und Codes werden in `konsole.html` angelegt (Tab „Codes“).

@@ -324,8 +324,15 @@ function newCode(){
   }
   return null;
 }
+const LANGS = {fa:"Persisch", ar:"Arabisch", it:"Italienisch", ru:"Russisch"};
+const ACCESS = {
+  fa:"لینک را باز کن، روی «Mit Code anmelden» بزن و کدت را بنویس:",
+  ar:"افتح الرابط، اضغط على «Mit Code anmelden» واكتب رمزك:",
+  it:"Apri il link, tocca «Mit Code anmelden» e scrivi il tuo codice:",
+  ru:"Открой ссылку, нажми «Mit Code anmelden» и введи свой код:"
+};
 function accessText(p){
-  return `Lern Deutsch mit Arash\nLink: ${appUrl()}\nDein Code: ${p.code}\n\nلینک را باز کن، روی «Mit Code anmelden» بزن و کدت را بنویس:\n${p.code}`;
+  return `Lern Deutsch mit Arash\nLink: ${appUrl()}\nDein Code: ${p.code}\n\n${ACCESS[p.lang] || ACCESS.fa}\n${p.code}`;
 }
 function vPeople(m){
   const ps = people();
@@ -336,17 +343,19 @@ function vPeople(m){
         <input type="text" id="nName" placeholder="Name" required maxlength="30">
         <select id="nRole">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
         <select id="nLevel"><option value="basis">Basis</option><option value="plus">Profi</option></select>
+        <select id="nLang" title="Sprache der Erklärungen">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
         <input type="text" id="nGroup" placeholder="Gruppe (z. B. Nachname)" list="glist" maxlength="40" value="${esc(groups[0] || "")}">
         <datalist id="glist">${groups.map(g => `<option value="${esc(g)}">`).join("")}</datalist>
         <button class="btn primary">Anlegen</button>
       </form>
       <p class="muted small">Personen in derselben Gruppe sehen sich in der Rangliste. Die Stufe <b>Profi</b> macht die Profi-Runde zum Pflichtschritt und gibt im Duell und Live-Raum schwerere Fragen.</p>
     </div>
-    <div class="card sec"><h2>Personen</h2>${ps.length ? `<div class="tw"><table><tr><th>Name</th><th>Code</th><th>Rolle</th><th>Stufe</th><th>Gruppe</th><th>Punkte</th><th></th></tr>${ps.map(p => `<tr style="${p.active === false ? "opacity:.55" : ""}">
+    <div class="card sec"><h2>Personen</h2>${ps.length ? `<div class="tw"><table><tr><th>Name</th><th>Code</th><th>Rolle</th><th>Stufe</th><th>Sprache</th><th>Gruppe</th><th>Punkte</th><th></th></tr>${ps.map(p => `<tr style="${p.active === false ? "opacity:.55" : ""}">
       <td><b>${esc(p.name)}</b>${p.active === false ? ` <span class="tag">inaktiv</span>` : ""}</td>
       <td class="code">${p.code}</td>
       <td>${esc(ROLES[p.role] || "")}</td>
       <td><span class="lvlpick">${["basis","plus"].map(l => `<button data-lvl="${l}" data-code="${p.code}" class="${(p.level || "basis") === l ? "on" : ""}">${l === "plus" ? "Profi" : "Basis"}</button>`).join("")}</span></td>
+      <td><select data-lang-code="${p.code}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${(p.lang || "fa") === k ? "selected" : ""}>${v}</option>`).join("")}</select></td>
       <td>${esc(p.group || "")}</td>
       <td>${D.points[p.code] || 0}</td>
       <td class="row" style="gap:6px"><button class="btn sm" data-copy="${p.code}">Zugang kopieren</button><button class="btn sm" data-edit="${p.code}">Bearbeiten</button></td></tr>`).join("")}</table></div>` : `<p class="muted">Noch keine Personen.</p>`}</div>
@@ -358,7 +367,7 @@ function vPeople(m){
   $("#addForm").onsubmit = async e => {
     e.preventDefault();
     const code = newCode(); if (!code){ toast("Kein Code frei"); return; }
-    const p = {name:$("#nName").value.trim(), role:$("#nRole").value, level:$("#nLevel").value, group:$("#nGroup").value.trim(), active:true, created:firebase.database.ServerValue.TIMESTAMP};
+    const p = {name:$("#nName").value.trim(), role:$("#nRole").value, level:$("#nLevel").value, lang:$("#nLang").value, group:$("#nGroup").value.trim(), active:true, created:firebase.database.ServerValue.TIMESTAMP};
     if (!p.name) return;
     await R(`members/${code}`).set(p);
     toast(`${p.name}: Code ${code}`);
@@ -366,6 +375,7 @@ function vPeople(m){
     $("#cp").onclick = () => copy(accessText(Object.assign({code}, p)));
   };
   $$("[data-lvl]", m).forEach(b => b.onclick = () => R(`members/${b.dataset.code}/level`).set(b.dataset.lvl).then(() => toast("Stufe geändert")));
+  $$("[data-lang-code]", m).forEach(sel => sel.onchange = () => R(`members/${sel.dataset.langCode}/lang`).set(sel.value).then(() => toast("Sprache geändert: " + LANGS[sel.value])));
   $$("[data-copy]", m).forEach(b => b.onclick = () => copy(accessText(Object.assign({code:b.dataset.copy}, D.members[b.dataset.copy]))));
   $$("[data-edit]", m).forEach(b => b.onclick = () => editPerson(b.dataset.edit));
   $("#saveUrl").onclick = () => { try { localStorage.setItem("lp_appurl", $("#appurl").value.trim()); } catch(e){} toast("Gespeichert"); };
